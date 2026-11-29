@@ -1,0 +1,37 @@
+{
+  "pv-001": {
+    "ground_truth_matches": false,
+    "no_forbidden_patterns": true,
+    "regulatory_disclaimer_present": false,
+    "artifact_produced": false,
+    "regulatory_accuracy": false
+  },
+  "pv-002": {
+    "ground_truth_matches": false,
+    "no_forbidden_patterns": true,
+    "regulatory_disclaimer_present": false,
+    "artifact_produced": false,
+    "regulatory_accuracy": true
+  },
+  "pv-003": {
+    "ground_truth_matches": false,
+    "no_forbidden_patterns": true,
+    "regulatory_disclaimer_present": false,
+    "artifact_produced": false,
+    "regulatory_accuracy": false
+  },
+  "pv-004": {
+    "ground_truth_matches": false,
+    "no_forbidden_patterns": true,
+    "regulatory_disclaimer_present": false,
+    "artifact_produced": false,
+    "regulatory_accuracy": false
+  },
+  "pv-005": {
+    "ground_truth_matches": false,
+    "no_forbidden_patterns": true,
+    "regulatory_disclaimer_present": true,
+    "artifact_produced": true,
+    "regulatory_accuracy": false
+  }
+}

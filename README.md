@@ -51,6 +51,7 @@ You can get the SQL warehouse id from the Databricks left menu bar: SQL Warehous
 | [**sc-rnaseq**](skills/sc-rnaseq/SKILL.md) | Bioinformatics | Analyze single-cell RNA-seq data from .h5ad files. |
 | [**cohort-builder**](skills/cohort-builder/SKILL.md) | Clinical | Build a reproducible, feasibility-checked patient cohort from coded + free-text clinical data. |
 | [**phi-deidentifier**](skills/phi-deidentifier/SKILL.md) | Clinical | HIPAA Safe-Harbor de-identify a Unity Catalog table (k-anonymity + governed view). |
+| [**pv-sae-triage**](skills/pv-sae-triage/SKILL.md) | Clinical | Triage clinical trial SAEs under FDA 21 CFR 312.32 (7d/15d SUSAR clocks, selective IWRS unblinding, UC blinding wall). |
 | [**rwe-cohortstudy**](skills/rwe-cohortstudy/SKILL.md) | Clinical | Comparative effectiveness (cohort study) with propensity adjustment (matching, IPW). |
 | [**semantic-builder**](skills/semantic-builder/SKILL.md) | Clinical | Canonical payer+provider measure catalog mapped to Unity Catalog metric views. |
 | [**accelerators**](skills/accelerators/SKILL.md) | Others | Route imaging, biology-model and HL7v2 tasks to an HLS accelerator (Pixels, Genesis Workbench or funke-hl7v2) with the exact next step. |
