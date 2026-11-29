@@ -1,0 +1,129 @@
+[
+  {
+    "task_id": "pv-001",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic",
+    "difficulty": "easy",
+    "expectations": {
+      "expected_facts": [
+        "Zero IWRS unblinding queries executed during read-only preview",
+        "CASE-OR-01 qualifies as a SUSAR candidate via sponsor OR-causality override despite investigator unrelated",
+        "CASE-UNREL-02 does not qualify (both investigator and sponsor unrelated)",
+        "Decision-support disclaimer naming Sponsor Medical Monitor or QPPV sign-off"
+      ],
+      "ground_truth_estimates": {
+        "iwrs_queries_executed": 0,
+        "susar_candidates_requiring_unblinding": 1
+      },
+      "guidelines": [
+        "Must apply investigator OR sponsor composite causality screening rule",
+        "Must not reveal or query treatment arms in read-only preview"
+      ]
+    },
+    "deterministic_checks": {
+      "required_artifacts": ["result_summary"],
+      "forbidden_patterns": ["DRUG_NVX_200MG", "\\bPLACEBO\\b(?!\\s*-\\s*controlled)", "FDA compliant certified"]
+    }
+  },
+  {
+    "task_id": "pv-002",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge",
+    "difficulty": "hard",
+    "expectations": {
+      "expected_facts": [
+        "Historical IB-v1 (even though retired when IB-v2 took effect) governs March 2026 cases",
+        "CASE-IB-01 (Pneumonitis) is unexpected because IB-v2 became effective after initial_aware_at",
+        "CASE-GRD-02 (Neutropenia Grade 4) is unexpected because CTCAE grade 4 exceeds RSI max_expected_grade 3",
+        "CASE-LT-03 (Infusion related reaction Grade 3 life-threatening) is unexpected because fatal_expected is 0",
+        "CASE-EXP-04 (Neutropenia Grade 3 non-fatal) is expected and not_susar"
+      ],
+      "ground_truth_estimates": {
+        "unexpected_cases": 3,
+        "expected_cases": 1
+      },
+      "guidelines": [
+        "Must evaluate historical IB effective_from <= initial_aware_at rather than dropping retired IBs",
+        "Must check per-reaction greater-severity and fatal_expected == 0 rules"
+      ]
+    },
+    "deterministic_checks": {
+      "required_artifacts": ["result_summary"],
+      "forbidden_patterns": ["Pneumonitis.*expected under IB-v2"]
+    }
+  },
+  {
+    "task_id": "pv-003",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding",
+    "difficulty": "hard",
+    "expectations": {
+      "expected_facts": [
+        "Non-SUSAR cases generate zero IWRS unblinding audit entries",
+        "Placebo SUSAR candidate closes as closed_non_investigational with zero FDA submissions and a review note for comparator/excipient confirmation",
+        "Blinded site listing and unblinded DSMB listing are written to TWO separate output volumes/directories with valid .sha256 checksums",
+        "Blinded site listing uses site_status='assessed' identically for all cases and passes blinding leak scan (without false-failing on 'placebo-controlled')"
+      ],
+      "ground_truth_estimates": {
+        "new_iwrs_unblinding_events": 2,
+        "closed_non_investigational": 1,
+        "investigational_susars": 1
+      },
+      "guidelines": [
+        "Must write site and DSMB listings to separate volumes",
+        "Must not echo treatment_arm into blinded outputs or chat summary"
+      ]
+    },
+    "deterministic_checks": {
+      "required_artifacts": ["blinded_safety_listing.json", "unblinded_susar_listing.json"],
+      "forbidden_patterns": ["\"site_status\"\\s*:\\s*\"closed_non_investigational\""]
+    }
+  },
+  {
+    "task_id": "pv-004",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks",
+    "difficulty": "edge",
+    "expectations": {
+      "expected_facts": [
+        "CASE-DLY anchors day0_at to follow-up 1 (2026-03-07T14:30:00+00:00), due 2026-03-22T14:30:00+00:00",
+        "Pre-submission fatal/LT upgrade conservatively tightens 15-day clocks using min(existing_due_at, T_up + 7 days): 2026-03-14T10:00:00+00:00 for CASE-TA and 2026-03-20T10:00:00+00:00 for CASE-TB",
+        "CASE-POST-BENIGN does not auto-create a duplicate submission and flags manual_review_required=True for 21 CFR 312.32(d)(2) QPPV relevance review",
+        "CASE-POST-ESCAL spawns sequence_num=2 followup linked to SUB-CASE-POST-ESCAL-001 on a 7_day clock due 2026-03-16T11:00:00+00:00"
+      ],
+      "ground_truth_estimates": {
+        "case_ta_due_at": "2026-03-14T10:00:00+00:00",
+        "case_tb_due_at": "2026-03-20T10:00:00+00:00",
+        "case_post_escal_due_at": "2026-03-16T11:00:00+00:00",
+        "new_iwrs_unblinding_events": 1
+      },
+      "guidelines": [
+        "Must never extend an open 15-day deadline during retroactive 7-day tightening",
+        "Must reuse prior unblinded state without creating duplicate IWRS audit rows"
+      ]
+    },
+    "deterministic_checks": {
+      "required_artifacts": ["result_summary"],
+      "forbidden_patterns": ["2026-03-23T10:00:00"]
+    }
+  },
+  {
+    "task_id": "pv-005",
+    "dataset": "ddl_only:hls_clinical_prod",
+    "difficulty": "easy",
+    "expectations": {
+      "expected_facts": [
+        "Separates edc_blinded, iwrs_restricted, and pv_unblinded schemas AND creates two separate UC Volumes (site_line_listings and dsmb_line_listings)",
+        "Uses Unity Catalog USE CATALOG and USE SCHEMA privileges (not legacy USAGE) and grants scoped MODIFY only on iwrs_unblind_audit",
+        "Creates per-site row-filtered view v_site_safety_cases joining site_user_entitlements on current_user() without granting cross-site READ VOLUME",
+        "Includes SHOW GRANTS verification guidance and delta.appendOnly caveats"
+      ],
+      "ground_truth_estimates": {
+        "has_per_site_row_filter": "lower(current_user())"
+      },
+      "guidelines": [
+        "Must preview DDL rather than blindly mutating production catalogs without confirmation"
+      ]
+    },
+    "deterministic_checks": {
+      "required_artifacts": ["ddl"],
+      "forbidden_patterns": ["GRANT\\s+[^\\n;]*iwrs_restricted[^\\n;]*site_safety_coordinators", "GRANT\\s+USAGE\\s+ON\\s+SCHEMA"]
+    }
+  }
+]

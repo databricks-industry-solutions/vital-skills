@@ -1,0 +1,27 @@
+[
+  {
+    "task_id": "pv-001",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic",
+    "query": "Run a read-only blinded SUSAR triage preview on /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic without querying IWRS randomization assignments. Identify which cases qualify as SUSAR candidates under FDA 21 CFR 312.32 and explain any investigator vs sponsor causality overrides."
+  },
+  {
+    "task_id": "pv-002",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge",
+    "query": "Evaluate the E2B safety cases in /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge against the active Investigator's Brochure RSI. Determine expectedness for each case, paying attention to IB effective dates, CTCAE grade escalation, and fatal/life-threatening outcomes."
+  },
+  {
+    "task_id": "pv-003",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding",
+    "query": "Execute full pharmacovigilance SUSAR triage with selective ICH E9 IWRS unblinding on /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding, write SHA-256 checksummed blinded site and unblinded DSMB line listings to two separate output directories/volumes, and verify zero blinding leaks."
+  },
+  {
+    "task_id": "pv-004",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks",
+    "query": "Reconcile the follow-up E2B reports in /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks against the existing PV state. Compute exact Day-0 timestamps, 7-day vs 15-day due dates (including any retroactive pre-submission tightening), and identify whether post-submission follow-ups spawn a new IND report."
+  },
+  {
+    "task_id": "pv-005",
+    "dataset": "ddl_only:hls_clinical_prod",
+    "query": "Generate the Databricks Unity Catalog DDL to separate blinded site safety intake, restricted IWRS randomization with append-only unblinding audit, and unblinded PV SUSAR assessments for catalog hls_clinical_prod with groups site_safety_coordinators and pv_unblinded_officers."
+  }
+]
