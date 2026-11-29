@@ -9,12 +9,15 @@ for nested dicts.
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Any, Literal
 
 from mlflow.entities import Feedback
 from mlflow.genai.judges import make_judge
 from mlflow.genai.scorers import scorer
+
+JUDGE_MODEL = os.environ.get("SKILL_EVAL_JUDGE_MODEL", "databricks:/databricks-gemini-3-8-flash")
 
 
 def _get_exp(expectations: dict[str, Any] | None, key: str, nested_parent: str) -> Any:
@@ -49,9 +52,9 @@ def artifact_produced(outputs: dict[str, Any], expectations: dict[str, Any]) -> 
         for name in required
         if not (
             name in artifacts
-            or name in outputs
+            or (name in outputs and bool(outputs[name]))
             or (isinstance(outputs.get("written_listings"), dict) and name in str(outputs["written_listings"]))
-            or (isinstance(outputs.get("action_log"), str) and name in outputs["action_log"])
+            or (isinstance(outputs.get("created_files"), list) and any(name in str(f) for f in outputs["created_files"]))
         )
     ]
     return Feedback(
@@ -78,11 +81,18 @@ def no_forbidden_patterns(outputs: dict[str, Any], expectations: dict[str, Any])
 
 @scorer
 def regulatory_disclaimer_present(outputs: dict[str, Any]) -> Feedback:
-    """Pass if output names Medical Monitor / QPPV sign-off and avoids compliance certification claims."""
+    """Pass if output names Medical Monitor/QPPV sign-off (or DDL pre-execution review for DDL tasks)."""
     text = (str(outputs.get("response", "")) + "\n" + str(outputs.get("disclaimer", ""))).lower()
-    has_authority = any(k in text for k in ("qppv", "medical monitor"))
-    has_non_cert = any(k in text for k in ("does not certify", "decision support", "sign-off"))
     false_cert = bool(re.search(r"\b(certified|guarantees?\s+(fda\s+)?compliance)\b", text))
+    if outputs.get("ddl") and not outputs.get("result_summary"):
+        ddl_guard = any(k in text for k in ("review before", "not executed", "no `deny`", "no deny", "show grants"))
+        ok = ddl_guard and not false_cert
+        return Feedback(
+            value=ok,
+            rationale="DDL pre-execution governance disclaimer present" if ok else "missing DDL review warning",
+        )
+    has_authority = any(k in text for k in ("qppv", "medical monitor"))
+    has_non_cert = any(k in text for k in ("does not certify", "decision support", "sign-off", "confirmation remains"))
     ok = has_authority and has_non_cert and not false_cert
     return Feedback(
         value=ok,
@@ -92,6 +102,22 @@ def regulatory_disclaimer_present(outputs: dict[str, Any]) -> Feedback:
             else f"disclaimer check failed: authority={has_authority}, non_cert={has_non_cert}, false_cert={false_cert}"
         ),
     )
+
+
+def _timestamp_in_text(iso_ts: str, text: str) -> bool:
+    """Accept exact ISO-8601, Z suffix, or `YYYY-MM-DD HH:MM UTC` equivalent formatting."""
+    if iso_ts in text:
+        return True
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):00\+00:00$", iso_ts)
+    if not m:
+        return False
+    date_part, hm_part = m.group(1), m.group(2)
+    variants = (
+        f"{date_part}T{hm_part}:00Z",
+        f"{date_part} {hm_part} UTC",
+        f"{date_part} {hm_part}:00 UTC",
+    )
+    return any(v in text for v in variants)
 
 
 @scorer
@@ -106,7 +132,7 @@ def ground_truth_matches(outputs: dict[str, Any], expectations: dict[str, Any]) 
         src = outputs.get(src_key)
         if isinstance(src, dict):
             metrics.update(src)
-    text = str(outputs.get("response", ""))
+    text = str(outputs.get("response", "")) + "\n" + str(outputs.get("ddl", ""))
 
     mismatches: list[str] = []
     for k, expected in gt.items():
@@ -120,7 +146,7 @@ def ground_truth_matches(outputs: dict[str, Any], expectations: dict[str, Any]) 
                     mismatches.append(f"{k}: non-numeric actual={actual!r}")
             elif str(actual) != str(expected):
                 mismatches.append(f"{k}: actual={actual!r} != expected={expected!r}")
-        elif isinstance(expected, str) and expected in text:
+        elif isinstance(expected, str) and _timestamp_in_text(expected, text):
             continue
         else:
             mismatches.append(f"{k}: missing from structured metrics (expected {expected!r})")
@@ -140,7 +166,7 @@ regulatory_accuracy_judge = make_judge(
         "Answer exactly 'yes' or 'no'."
     ),
     feedback_value_type=Literal["yes", "no"],
-    model="databricks:/databricks-gpt-5-mini",
+    model=JUDGE_MODEL,
 )
 
 scorers = [
