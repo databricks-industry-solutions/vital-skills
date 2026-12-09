@@ -24,6 +24,13 @@ def spark():
     if active is not None or os.environ.get("DATABRICKS_RUNTIME_VERSION"):
         yield active or SparkSession.builder.getOrCreate()  # Databricks: reuse the attached session
         return
+    # Spark 4.0's bundled Hadoop calls Subject.getSubject, which JDK 23+ no longer supports
+    # ("getSubject is not supported"). GitHub-hosted runners default to a newer JDK but also ship 21 and
+    # 17 (JAVA_HOME_21_X64 / JAVA_HOME_17_X64): use one of those for the local JVM when present.
+    for var in ("JAVA_HOME_21_X64", "JAVA_HOME_17_X64"):
+        if os.environ.get(var):
+            os.environ["JAVA_HOME"] = os.environ[var]
+            break
     session = (
         SparkSession.builder.master("local[2]")
         .config("spark.sql.ansi.enabled", "true")  # serverless default; bad input must not raise
