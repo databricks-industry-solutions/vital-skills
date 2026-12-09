@@ -91,6 +91,40 @@ def stream_x12(spark, path: str, schema_location: str | None = None) -> DataFram
     return reader.load(path).select(F.col("_metadata.file_path").alias("file_path"), "value")
 
 
+TABLES = ("claims", "claim_lines", "claim_diagnoses", "claim_quality", "transaction_checks")
+
+
+def ingest_batch(batch: DataFrame, target: str, as_of: str | None = None) -> None:
+    """Parse one static batch of raw files and append the five tables to `target` (`catalog.schema`).
+
+    The body of a foreachBatch: each micro-batch is a static DataFrame, so the windowed parser runs on it
+    whole. Claims are appended as received (originals, replacements and voids); apply
+    resolve_claim_versions() when reading. Filter on transaction_status downstream to quarantine.
+    """
+    segs = segments(batch)
+    checks = transaction_checks(batch, segs)
+    out = parse_837(segs, checks)
+    out["claim_quality"] = quality_checks(out["claims"], out["claim_lines"], out["claim_diagnoses"], checks,
+                                          as_of=as_of)
+    out["transaction_checks"] = checks
+    for name in TABLES:
+        out[name].write.mode("append").saveAsTable(f"{target}.{name}")
+
+
+def stream_to_tables(spark, path: str, target: str, checkpoint: str, schema_location: str | None = None,
+                     available_now: bool = True):
+    """Read new files with Auto Loader and write them with ingest_batch: the read and write sides together.
+
+    `available_now=True` processes what has arrived and stops (scheduled jobs); False keeps the stream
+    running. Returns the StreamingQuery. For a Lakeflow pipeline, use stream_x12 and the SDP recipe instead.
+    """
+    writer = (stream_x12(spark, path, schema_location).writeStream
+              .foreachBatch(lambda batch, _id: ingest_batch(batch, target))
+              .option("checkpointLocation", checkpoint))
+    writer = writer.trigger(availableNow=True) if available_now else writer.trigger(processingTime="1 minute")
+    return writer.start()
+
+
 # ── segments + loop context ──────────────────────────────────────────────────
 
 def _with_x12_flags(raw: DataFrame) -> DataFrame:
@@ -571,16 +605,19 @@ def quality_checks(claims: DataFrame, claim_lines: DataFrame, claim_diagnoses: D
                 "referring_provider_npi", "service_facility_npi"):
         parts.append(flag(c, F.col(col).isNotNull() & ~F.coalesce(npi_is_valid(col), F.lit(False)),
                           "NPI_INVALID", col, col))
-    parts.append(flag(c, F.coalesce(F.col("billing_provider_id_qualifier"), F.lit("")) != "XX",
+    # NPI-as-billing-ID, no PO Box and the 9-digit ZIP are 5010 rules (they did not exist in 4010A1), so they
+    # are not applied to 4010 claims: a legacy file would otherwise fail on edits it was never held to.
+    is_5010 = F.coalesce(F.col("x12_version"), F.lit("5010")) != "4010"
+    parts.append(flag(c, is_5010 & (F.coalesce(F.col("billing_provider_id_qualifier"), F.lit("")) != "XX"),
                       "BILLING_ID_NOT_NPI", "billing_provider_id_qualifier", "billing_provider_id_qualifier"))
-    parts.append(flag(c, F.col("billing_provider_address").rlike(
+    parts.append(flag(c, is_5010 & F.col("billing_provider_address").rlike(
         r"(?i)\b(P\.?\s*O\.?\s*BOX|POST\s+OFFICE\s+BOX|LOCK\s*BOX)\b"),
         "BILLING_ADDRESS_PO_BOX", "billing_provider_address", "billing_provider_address"))
     for col in ("billing_provider_zip", "service_facility_zip"):
         cond = ~F.coalesce(F.col(col), F.lit("")).rlike("^[0-9]{9}$")
         if col == "service_facility_zip":
             cond = F.col(col).isNotNull() & cond
-        parts.append(flag(c, cond, "ZIP_INCOMPLETE", col, col))
+        parts.append(flag(c, is_5010 & cond, "ZIP_INCOMPLETE", col, col))
     parts.append(flag(c, F.col("place_of_service_code").isNotNull() & ~_pos_is_valid("place_of_service_code"),
                       "POS_INVALID", "place_of_service_code", "place_of_service_code"))
     parts.append(flag(c, (F.col("service_from_date") > today) | (F.col("service_to_date") > today)

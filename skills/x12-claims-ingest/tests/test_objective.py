@@ -146,7 +146,7 @@ def test_skill_parser_scores_one(parsed, generated):
 
 
 def test_mlflow_scorers_are_binary(generated):
-    pytest.importorskip("mlflow")
+    pytest.importorskip("mlflow.genai.scorers")  # mlflow 3+; older mlflow (some runtimes) has no genai
     from ingest_scorers import mlflow_scorers, to_jsonable
 
     _, key = generated

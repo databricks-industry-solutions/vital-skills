@@ -25,6 +25,10 @@ configurable, errors as quarantine candidates.
 | FILING_INDICATOR_INVALID | warning | SBR09 is an X12 claim filing indicator code | sourced: X12 code list |
 | ISA_NOT_FIXED_WIDTH | warning | the ISA is 106 characters including the terminator; trimmed padding is non-compliant but still parsed | verified: ISA layout (positions 4 / 105 / 106) |
 
+`BILLING_ID_NOT_NPI`, `BILLING_ADDRESS_PO_BOX` and `ZIP_INCOMPLETE` are 5010 requirements (the CMS document
+above lists them as 5010 changes), so `quality_checks` applies them only to 5010 claims; 4010A1 claims
+(`x12_version = '4010'`) are not held to them. `NPI_INVALID` applies in both versions when an NPI is present.
+
 ## Mapping rules
 
 | rule | implementation | source |

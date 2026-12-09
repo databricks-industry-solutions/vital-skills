@@ -140,7 +140,8 @@ class Gen:
             x.seg("REF", "EI", bp_tin),
         ]
         body += [x.seg("HL", hl, "", "20", "1"), *bp_body]
-        tx_defects = [d for k, d in TX_DEFECTS.items() if opts.get(k)]
+        # PO Box / 5-digit ZIP are 5010 edits only; a 4010A1 file carrying them is not a defect.
+        tx_defects = [d for k, d in TX_DEFECTS.items() if opts.get(k)] if version == "5010" else []
         bp_hl = hl
         for sub in subscribers:
             hl += 1

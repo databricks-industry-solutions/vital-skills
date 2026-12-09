@@ -10,9 +10,9 @@ description: >-
   quality checks (NPI check digit, 5010 billing address and ZIP rules, code-set formats, date logic,
   totals, duplicates) and quarantines truncated or non-X12 files. Inputs: a Volume path of
   .x12/.edi/.txt files. Outputs: claims, claim_lines, claim_diagnoses, claim_quality,
-  transaction_checks. For measure definitions and metric views on the landed tables use payer-
-  provider-measure-catalog; for de-identification use phi-deidentifier.
-category: Payer and provider
+  transaction_checks. For measure definitions and metric views on the landed tables use
+  semantic-builder; for de-identification use phi-deidentifier.
+category: Clinical
 summary: Parse X12 837P/837I claim files into Delta claims, lines and quality-check tables on serverless or Lakeflow.
 version: 0.1.0
 author: Raven Mukherjee
@@ -30,17 +30,40 @@ functions and window functions: no UDFs, no RDDs, no external packages. That kee
 serverless compute, Lakeflow declarative pipelines, and Databricks SQL-adjacent jobs. Output is one row
 per claim, one row per service line, one row per diagnosis, and one validation row per transaction.
 
+### X12 versions: 5010 and legacy 4010A1
+
+5010 (005010X222A1 / X223A2) has been the HIPAA standard since 2012; 4010A1 files still turn up in
+archives and migrations. Both parse to the same tables, with `x12_version` on every claim. 4010 claims
+use ICD-9 (BK/BF) and are not held to rules that only exist in 5010: billing provider ID must be an NPI
+(`BILLING_ID_NOT_NPI`), no PO Box billing address (`BILLING_ADDRESS_PO_BOX`) and 9-digit ZIP
+(`ZIP_INCOMPLETE`) are applied to 5010 claims only. An NPI that is present is still check-digit
+validated in either version; a missing NPI on an old 4010 claim is not flagged. Filter or report on
+`x12_version` when a migration mixes both.
+
 ## When to Use
 
 - A payer or clearinghouse lands 837 files in cloud storage or a UC Volume and needs them as tables.
 - Building a claims bronze/silver layer from EDI instead of a vendor extract.
 - Loading 837s on serverless or in an SDP pipeline where third-party JVM or Python parsers are not an option.
 - Checking a batch of 837 files for truncation, SE segment-count mismatches, or files that are not X12.
-- Getting claim, line and diagnosis tables that `payer-provider-measure-catalog` can map to metric views.
+- Getting claim, line and diagnosis tables that `semantic-builder` can map to metric views.
 - Answering "how many claims, what billed amount, which providers" from a folder of raw EDI.
 - Applying corrected and voided claims (frequency 7 / 8) so totals are not double counted.
 - Finding claims that fail front-end edits (bad NPI check digit, PO Box billing address, 5-digit ZIP,
   invalid codes, pointer or total errors, duplicates) before they reach adjudication or reporting.
+
+**Related tools.** This skill covers 837P/837I on built-in Spark only. Reach for a neighbour when the job
+is wider:
+
+- **HL7v2 messages** (ADT, ORU, ORM, SIU, VXU) are not X12: use the `accelerators` skill, which steers to
+  the funke-hl7v2 accelerator (also SDP-based).
+- **834 enrollment or 835 remittance**, or a full nested claim model: the
+  [x12-edi-parser](https://github.com/databricks-industry-solutions/x12-edi-parser) accelerator (Ember,
+  `databricksx12`) parses 837, 834 and 835 with `mapInArrow`. It is a `pip install` from GitHub, so use it
+  where installing packages is allowed; land 837s here when the code must stay dependency-free.
+- **Implementation-guide validation** beyond the sourced checks here:
+  [pyx12](https://github.com/azoner/pyx12) is an open-source X12 parser and validator. Run it outside the
+  pipeline (a job or local check) on files that `transaction_checks` or `claim_quality` flag.
 
 ## Prerequisites
 
@@ -169,7 +192,7 @@ FROM <catalog>.<schema>.claims;
 
 Write `claims` (current view), `claim_lines`, `claim_diagnoses`, `claim_quality` and
 `transaction_checks` to the target schema, keyed by `claim_id`. For incremental loads use a recipe below. To build measures, point
-`payer-provider-measure-catalog` at these tables (field mapping in `references/output_tables.md`).
+`semantic-builder` at these tables (field mapping in `references/output_tables.md`).
 
 ## Key Parameters
 
@@ -181,6 +204,8 @@ Write `claims` (current view), `claim_lines`, `claim_diagnoses`, `claim_quality`
 | quarantine filter | `transaction_status = 'ok'` | any status list | Which claims reach the main table |
 | `link_keys` (resolve_claim_versions) | billing NPI, member, PCN | column names | How versions of one claim are linked |
 | `as_of` (quality_checks) | today | `YYYY-MM-DD` | Reference date for future-date checks |
+| `target`, `checkpoint` (stream_to_tables) | (required) | `catalog.schema`, path | Where the five tables are appended; stream checkpoint |
+| `available_now` (stream_to_tables) | `True` | `True` / `False` | Process what has arrived and stop, or keep the stream running |
 
 ## Common Recipes
 
@@ -203,22 +228,22 @@ def claims():
     return x12_837.parse_837(segs, x12_837.transaction_checks(raw, segs))["claims"]
 ```
 
-### Recipe: Incremental job with Auto Loader + foreachBatch
+### Recipe: Incremental job with Auto Loader (read and write)
 
-When to use: high daily volume where recomputing materialized views is too costly. Each micro-batch
-is a static DataFrame, so the windowed parser runs per batch and appends.
+When to use: high daily volume where recomputing materialized views is too costly. `stream_to_tables`
+runs both sides: Auto Loader reads new files, and each micro-batch (a static DataFrame, so the windowed
+parser sees whole files) is parsed, checked and appended to all five tables by `ingest_batch`.
 
 ```python
-def load(batch_df, _):
-    segs = x12_837.segments(batch_df); chk = x12_837.transaction_checks(batch_df, segs)
-    for name, df in x12_837.parse_837(segs, chk).items():
-        df.write.mode("append").saveAsTable(f"<c>.<s>.{name}")
-    chk.write.mode("append").saveAsTable("<c>.<s>.transaction_checks")
-
-(x12_837.stream_x12(spark, "/Volumes/<c>/<s>/<v>/837/").writeStream
-   .foreachBatch(load).option("checkpointLocation", "/Volumes/<c>/<s>/<v>/_chk/837")
-   .trigger(availableNow=True).start())
+q = x12_837.stream_to_tables(spark, "/Volumes/<c>/<s>/<v>/837/", target="<c>.<s>",
+                             checkpoint="/Volumes/<c>/<s>/<v>/_chk/837")   # availableNow: run, then stop
+q.awaitTermination()
 ```
+
+Appended claims keep every version (originals, replacements, voids): apply `resolve_claim_versions`
+when reading, and filter on `transaction_status` to quarantine. For your own write logic (merge instead
+of append, other targets), call `ingest_batch` from a custom `foreachBatch`, or use `stream_x12` alone.
+The write side stays out of the Lakeflow recipe because there the pipeline owns the tables.
 
 ## Expected Outputs
 
@@ -247,6 +272,7 @@ def load(batch_df, _):
 | UDF / RDD / `sparkContext` errors on serverless | Code outside this module | Keep transforms in DataFrame or SQL functions |
 | Billed totals too high after a correction batch | Replacements (CLM05-3 = 7) loaded next to the originals | Run `resolve_claim_versions`; voids (8) drop the claim |
 | Payer rejects NPIs that "look valid" | 10 digits is not enough: the check digit must pass (Luhn with 80840) | `NPI_INVALID` in `quality_checks`; see `npi_is_valid` |
+| 4010 claims fail PO Box / ZIP / NPI-qualifier edits | Applying 5010-only front-end edits to legacy files | `quality_checks` skips those rules when `x12_version = '4010'`; check custom rules do the same |
 | 4010 claims show `claim_type = unknown` or no diagnoses | Version not recognized, or ICD-9 qualifiers ignored | Use this module: X098/X096 and BK/BF are handled; filter on `x12_version` |
 
 ## Guardrails
@@ -271,7 +297,7 @@ def load(batch_df, _):
   `parse_837`, `resolve_claim_versions`, `quality_checks`, `npi_is_valid`).
 - `scripts/generate_837.py`: synthetic 837P/837I generator with an answer key (stdlib only).
 - `references/837_loops.md`: loop and segment cheat sheet, element positions used, parsing traps.
-- `references/output_tables.md`: column dictionary and mapping to the measure-catalog x12 adapter.
+- `references/output_tables.md`: column dictionary and mapping to the semantic-builder x12 adapter.
 - `references/pipeline_recipes.md`: full Lakeflow pipeline and Auto Loader job code.
 - `references/quality_rules.md`: quality and mapping rules with public sources.
 

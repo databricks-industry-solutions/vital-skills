@@ -60,7 +60,7 @@ file_path, transaction_set, st_control_number, implementation_version, isa_fixed
 se_control_number, segment_count, claim_count, transaction_status
 (`ok`, `missing_SE`, `segment_count_mismatch`, `control_number_mismatch`, `not_837`, `not_x12`).
 
-## Mapping to payer-provider-measure-catalog (`adapters/x12_837_835.yaml`)
+## Mapping to semantic-builder (`references/adapters/x12_837_835.yaml`)
 
 The adapter expects landed header/line tables. Override its `source` and field bindings with:
 

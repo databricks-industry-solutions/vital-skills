@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "x12_837.py"
 
@@ -171,3 +174,20 @@ def test_module_is_serverless_safe():
     for pattern in [r"\budf\b", r"pandas_udf", r"\.rdd\b", r"sparkContext", r"mapInArrow", r"mapInPandas",
                     r"\.cache\(", r"\.persist\(", r"^import (?!__future__)(?!pyspark)", r"^from (?!__future__)(?!pyspark)"]:
         assert not re.search(pattern, src, re.M), pattern
+
+
+@pytest.mark.skipif(bool(os.environ.get("DATABRICKS_RUNTIME_VERSION")), reason="writes a local test schema")
+def test_ingest_batch_appends_all_five_tables(spark, generated, tmp_path):
+    import x12_837
+
+    files, key = generated
+    batch = spark.createDataFrame([(f"/synthetic/{n}", c) for n, c in files.items()], "file_path string, value string")
+    spark.sql(f"CREATE DATABASE IF NOT EXISTS x12_ingest_batch_test LOCATION '{tmp_path}'")
+    try:
+        x12_837.ingest_batch(batch, "x12_ingest_batch_test", as_of="2026-10-19")
+        counts = {n: spark.table(f"x12_ingest_batch_test.{n}").count() for n in x12_837.TABLES}
+        ok = spark.table("x12_ingest_batch_test.claims").where("transaction_status = 'ok'").count()
+        assert ok == len(key["claims"]) and counts["transaction_checks"] > 0
+        assert counts["claim_lines"] >= counts["claims"] and counts["claim_diagnoses"] > 0
+    finally:
+        spark.sql("DROP DATABASE IF EXISTS x12_ingest_batch_test CASCADE")

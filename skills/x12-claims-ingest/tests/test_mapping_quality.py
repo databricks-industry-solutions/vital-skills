@@ -99,6 +99,25 @@ def test_quality_checks_find_exactly_the_planted_defects(quality):
     assert not [r for r in quality["quality"] if r["patient_control_number"] in clean]
 
 
+def test_5010_only_edits_are_not_applied_to_4010_files(spark):
+    """NPI billing ID, no PO Box and the 9-digit ZIP are 5010 rules; a 4010A1 file is not held to them."""
+    opts = {"po_box": True, "zip5": True}
+    spec = [{"name": "legacy_4010.x12", "kind": "P", "version": "4010", "style": {}, "tx": [(3, False, opts)],
+             "ctrl": 911, "gs_date": "20110701"},
+            {"name": "current_5010.x12", "kind": "P", "style": {}, "tx": [(3, False, opts)], "ctrl": 912}]
+    files, _ = generate_837.build(seed=11, spec=spec)
+    checks, out = _parse(spark, files)
+    version_of = {c["patient_control_number"]: c["x12_version"] for c in out["claims"].collect()}
+    assert set(version_of.values()) == {"4010", "5010"}
+    q = x12_837.quality_checks(out["claims"], out["claim_lines"], out["claim_diagnoses"], checks, as_of=AS_OF).collect()
+    rules = defaultdict(set)
+    for r in q:
+        rules[version_of[r["patient_control_number"]]].add(r["rule_id"])
+    five_only = {"BILLING_ID_NOT_NPI", "BILLING_ADDRESS_PO_BOX", "ZIP_INCOMPLETE"}
+    assert {"BILLING_ADDRESS_PO_BOX", "ZIP_INCOMPLETE"} <= rules["5010"]
+    assert not rules["4010"] & five_only
+
+
 def test_trimmed_isa_is_parsed_and_flagged(spark):
     spec = [{"name": "trimmed.x12", "kind": "P", "style": {}, "tx": [(4, True)], "ctrl": 901, "trimmed_isa": True}]
     files, key = generate_837.build(seed=9, spec=spec)
