@@ -54,6 +54,7 @@ You can get the SQL warehouse id from the Databricks left menu bar: SQL Warehous
 | [**pv-sae-triage**](skills/pv-sae-triage/SKILL.md) | Clinical | Triage clinical trial SAEs under FDA 21 CFR 312.32 (7d/15d SUSAR clocks, selective IWRS unblinding, UC blinding wall). |
 | [**rwe-cohortstudy**](skills/rwe-cohortstudy/SKILL.md) | Clinical | Comparative effectiveness (cohort study) with propensity adjustment (matching, IPW). |
 | [**semantic-builder**](skills/semantic-builder/SKILL.md) | Clinical | Canonical payer+provider measure catalog mapped to Unity Catalog metric views. |
+| [**x12-claims-ingest**](skills/x12-claims-ingest/SKILL.md) | Clinical | Parse X12 837P/837I claim files into Delta claims, lines and quality-check tables on serverless or Lakeflow. |
 | [**accelerators**](skills/accelerators/SKILL.md) | Others | Route imaging, biology-model and HL7v2 tasks to an HLS accelerator (Pixels, Genesis Workbench or funke-hl7v2) with the exact next step. |
 | [**html-report**](skills/html-report/SKILL.md) | Others | Turn a notebook's scientific work into a self-contained, printable HTML report (no LaTeX). |
 | [**presentation-builder**](skills/presentation-builder/SKILL.md) | Others | Turn a cohort, dataset, model, or analysis into a grounded, shareable HTML deck (PHI de-id delegated to phi-deidentifier). |
@@ -115,6 +116,7 @@ This is an open source solution to provide agent skills to assist with healthcar
 - [Vimal Thomas Joseph](mailto:vimalthomas.joseph@databricks.com)
 - [Peter Hawkins](mailto:peter.hawkins@databricks.com)
 - [Rohan Parikh](mailto:rohan.parikh@databricks.com)
+- [Raven Mukherjee](mailto:raven.mukherjee@databricks.com)
 
 To add yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
