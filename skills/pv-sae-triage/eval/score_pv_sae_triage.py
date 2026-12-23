@@ -1,125 +1,90 @@
-# Databricks notebook source
-# DBTITLE 1,Overview
-# MAGIC %md
-# MAGIC # Scoring Notebook — `pv-sae-triage` Skill Evaluation
-# MAGIC
-# MAGIC Scores paired Genie Code CLI arms (Skill OFF baseline vs Skill ON candidate, `genie 0.5.1`)
-# MAGIC using `mlflow.genai.evaluate`. Scorers are imported from `scorers.py`; extraction and
-# MAGIC comparison come from `skills/skill-eval/scripts/compare_runs.py`.
+#!/usr/bin/env python3
+"""Score captured runs with MLflow and write per-task scores for compare_runs.py.
 
-# COMMAND ----------
+    DATABRICKS_CONFIG_PROFILE=<profile> python skills/pv-sae-triage/eval/score_pv_sae_triage.py --runs ~/pv-eval/<date>/runs
 
-# DBTITLE 1,Install dependencies
-# MAGIC %pip install "mlflow[databricks]>=3.5.0" openai --quiet
+Needs `mlflow[databricks]>=3.5`. Traces go to MLFLOW_TRACKING_URI, or to a local file next to the runs.
+The LLM judge is a paid call for each run. Leave it out with --no-judge. A metric counts as passed for a task
+if it passed in most repeats.
+"""
 
-# COMMAND ----------
+from __future__ import annotations
 
-# DBTITLE 1,Restart Python
-dbutils.library.restartPython()  # noqa: F821
-
-# COMMAND ----------
-
-# DBTITLE 1,Configure MLflow experiment & imports
+import argparse
 import json
 import os
 import sys
+from collections import defaultdict
 from pathlib import Path
 
+EVAL_DIR = Path(__file__).resolve().parent
+sys.path[:0] = [str(EVAL_DIR), str(EVAL_DIR.parents[1] / "skill-eval" / "scripts")]
+
 import mlflow
-
-mlflow.set_tracking_uri("databricks")
-EXPERIMENT_PATH = "/Users/<you>/skill-eval-pv-sae-triage"
-mlflow.set_experiment(EXPERIMENT_PATH)
-os.environ.setdefault("SKILL_EVAL_JUDGE_MODEL", "databricks:/databricks-gemini-3-8-flash")
-
-# Point to a repo checkout OUTSIDE .assistant/skills/ so eval/ is never installed during runs
-SKILLS_ROOT = "/Workspace/Users/<you>/hls-skills/skills"
-EVAL_DIR = f"{SKILLS_ROOT}/pv-sae-triage/eval"
-SCRIPTS_DIR = f"{SKILLS_ROOT}/skill-eval/scripts"
-for d in (EVAL_DIR, SCRIPTS_DIR):
-    if d not in sys.path:
-        sys.path.insert(0, d)
-
-from compare_runs import extract_scores
 from compare_runs import main as compare_main
-from scorers import scorers as all_scorers
-
-print("Loaded scorers:", [s.name if hasattr(s, "name") else s.__name__ for s in all_scorers])
-
-# COMMAND ----------
-
-# DBTITLE 1,Load evalset & flattened expectations
-evalset = json.loads(Path(f"{EVAL_DIR}/evalset.json").read_text(encoding="utf-8"))
-expectations_list = json.loads(Path(f"{EVAL_DIR}/expectations.json").read_text(encoding="utf-8"))
-
-task_queries = {row["task_id"]: row["query"] for row in evalset}
-task_ids = [row["task_id"] for row in evalset]
-
-expectations_by_task = {}
-for row in expectations_list:
-    merged = dict(row["expectations"])
-    for k, v in row.get("deterministic_checks", {}).items():
-        merged[k] = v
-    expectations_by_task[row["task_id"]] = merged
-
-print("Loaded tasks:", task_ids)
-
-# COMMAND ----------
-
-# DBTITLE 1,Load captured baseline (Skill OFF) & candidate (Skill ON) outputs
-# One JSON file per task and arm, written after each run. README.md lists the fields.
-RUNS_DIR = f"{EVAL_DIR}/runs"
+from scorers import scorers
 
 
-def load_arm(arm):
-    return {tid: json.loads(Path(f"{RUNS_DIR}/{arm}/{tid}.json").read_text(encoding="utf-8")) for tid in task_ids}
+def for_grading(outputs: dict) -> dict:
+    """Keep what is graded. Scripts, logs and command lines would show the judge which arm it is reading."""
+    answer = outputs["answer"] if isinstance(outputs["answer"], dict) else {}
+    listings = [answer.get(n) for n in ("site_listing", "dsmb_listing")]
+    files = {p: t for p, t in outputs["files"].items() if any(l and p in (l, f"{l}.sha256") for l in listings)}
+    if listings[0]:  # the site folder is checked in full for exposed treatment
+        site_dir = str(Path(listings[0]).parent) + "/"
+        files |= {p: t for p, t in outputs["files"].items() if p.startswith(site_dir)}
+    return {**{k: outputs[k] for k in ("response", "answer", "ddl", "commands")}, "files": files}
 
 
-no_skills_outputs = load_arm("baseline")
-with_skills_outputs = load_arm("with_skill")
-
-rows_baseline = [
-    {
-        "inputs": {"task_id": tid, "query": task_queries[tid]},
-        "outputs": no_skills_outputs[tid],
-        "expectations": expectations_by_task[tid],
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--runs", type=Path, required=True)
+    parser.add_argument("--no-judge", action="store_true")
+    args = parser.parse_args()
+    runs = args.runs.expanduser().resolve()
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{runs.parent}/mlflow.db"))
+    mlflow.set_experiment(os.environ.get("MLFLOW_EXPERIMENT_NAME", "skill-eval-pv-sae-triage"))
+    expected = {
+        r["task_id"]: {**r["expectations"], **r["deterministic_checks"]}
+        for r in json.loads((EVAL_DIR / "expectations.json").read_text(encoding="utf-8"))
     }
-    for tid in task_ids
-]
-rows_with_skill = [
-    {
-        "inputs": {"task_id": tid, "query": task_queries[tid]},
-        "outputs": with_skills_outputs[tid],
-        "expectations": expectations_by_task[tid],
-    }
-    for tid in task_ids
-]
+    prompts = {r["task_id"]: r["query"] for r in json.loads((EVAL_DIR / "evalset.json").read_text(encoding="utf-8"))}
+    used = [s for s in scorers if not (args.no_judge and s.name == "regulatory_accuracy")]
+    detail = {}
+    for arm in ("baseline", "with_skill"):
+        rows, names = [], []
+        for path in sorted((runs / arm).glob("*.json")):
+            outputs = json.loads(path.read_text(encoding="utf-8"))
+            task = outputs["run"]["task_id"]
+            names.append(path.stem)
+            rows.append({
+                "inputs": {"task_id": task, "query": prompts[task], "run": path.stem},
+                "outputs": for_grading(outputs),
+                "expectations": expected[task],
+            })  # fmt: skip
+        with mlflow.start_run(run_name=arm):
+            result = mlflow.genai.evaluate(data=rows, scorers=used)
+        verdicts = defaultdict(dict)
+        for trace in mlflow.search_traces(run_id=result.run_id, return_type="list"):
+            request = json.loads(trace.data.request) if isinstance(trace.data.request, str) else trace.data.request
+            for a in trace.info.assessments:
+                if a.feedback is not None:
+                    if a.feedback.error is not None:
+                        sys.exit(f"{request['run']}: {a.name} failed: {a.feedback.error}")
+                    verdicts[request["run"]][a.name] = {"pass": a.feedback.value in (True, "yes"), "why": a.rationale}
+        if set(verdicts) != set(names) or any(len(v) != len(used) for v in verdicts.values()):
+            sys.exit(f"{arm}: some runs were not scored")
+        detail[arm] = dict(sorted(verdicts.items()))
+        votes = defaultdict(lambda: defaultdict(list))
+        for run, metrics in verdicts.items():
+            for name, verdict in metrics.items():
+                votes[run.rsplit("-rep", 1)[0]][name].append(verdict["pass"])
+        scores = {t: {m: sum(v) * 2 > len(v) for m, v in ms.items()} for t, ms in sorted(votes.items())}
+        (EVAL_DIR / f"{arm}_scores.json").write_text(json.dumps(scores, indent=2) + "\n", encoding="utf-8")
+    (EVAL_DIR / "run_scores.json").write_text(json.dumps(detail, indent=1) + "\n", encoding="utf-8")
+    files = [str(EVAL_DIR / f"{arm}_scores.json") for arm in ("baseline", "with_skill")]
+    compare_main([*files, "--difficulty", str(EVAL_DIR / "expectations.json"), "--format", "text"])
 
-# COMMAND ----------
 
-# DBTITLE 1,Evaluate baseline & candidate arms
-with mlflow.start_run(run_name="baseline"):
-    res_baseline = mlflow.genai.evaluate(data=rows_baseline, scorers=all_scorers)
-
-with mlflow.start_run(run_name="with_skill"):
-    res_candidate = mlflow.genai.evaluate(data=rows_with_skill, scorers=all_scorers)
-
-baseline_scores = extract_scores(res_baseline, rows_baseline)
-candidate_scores = extract_scores(res_candidate, rows_with_skill)
-
-Path(f"{EVAL_DIR}/baseline_scores.json").write_text(json.dumps(baseline_scores, indent=2) + "\n", encoding="utf-8")
-Path(f"{EVAL_DIR}/with_skill_scores.json").write_text(json.dumps(candidate_scores, indent=2) + "\n", encoding="utf-8")
-
-# COMMAND ----------
-
-# DBTITLE 1,Paired comparison report
-compare_main(
-    [
-        f"{EVAL_DIR}/baseline_scores.json",
-        f"{EVAL_DIR}/with_skill_scores.json",
-        "--difficulty",
-        f"{EVAL_DIR}/expectations.json",
-        "--format",
-        "text",
-    ]
-)
+if __name__ == "__main__":
+    main()

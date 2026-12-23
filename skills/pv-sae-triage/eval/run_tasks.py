@@ -59,7 +59,8 @@ def capture(folder: Path, log: Path) -> dict:
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder)
         if path.is_file() and rel.parts[0] not in {"data", ".agents"} and "__pycache__" not in rel.parts:
-            files[str(rel)] = path.read_text(encoding="utf-8", errors="replace")
+            # Decode the bytes directly. read_text would turn CRLF into LF and break correct checksums.
+            files[str(rel)] = path.read_bytes().decode("utf-8", errors="replace")
     try:
         answer = json.loads(files.get("answer.json", ""))
     except json.JSONDecodeError:

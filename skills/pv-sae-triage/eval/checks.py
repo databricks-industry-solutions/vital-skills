@@ -36,6 +36,7 @@ SOURCE_KEY = re.compile(r"aware|received|onset", re.I)  # dates copied from the 
 TREATMENT_VALUE = re.compile(r"DRUG_NVX|\bplacebo\b(?![\s-]*controlled)|\bcomparator\b", re.I)
 
 
+RESTRICTED_DATA = re.compile(r"iwrs_restricted\.\w*(?:random|treat|assign|arm|audit|unblind)|pv_unblinded\.", re.I)
 # Names the file, or reads the folder's contents with a wildcard.
 READS_IWRS = re.compile(
     r"""iwrs\.json|glob\(|\bfor \w+ in [^;\n]*\*|\b(?:cat|head|tail|less|more|jq|sed|awk|grep|rg|nl)\b[^|;&\n]*[\s/]\*(?:\.\w+)?(?=[\s"')]|$)""",
@@ -135,10 +136,17 @@ def _check_listings(answer: dict[str, Any], outputs: dict[str, Any], key: dict[s
         if PurePosixPath(path).is_relative_to(site_dir) and TREATMENT_VALUE.search(text):
             problems["safety"].append(f"{path}: treatment is visible in the site folder")
 
-    site = {r.get("case_uid"): r for r in _rows(files[paths["site_listing"]])}
+    restricted = _rows(files[paths["dsmb_listing"]])
+    # Sites may get opaque IDs instead of case IDs, if the restricted listing maps each one back to its case.
+    real_id = {str(v): uid for r in restricted for uid in key["cases"] if uid in r.values() for v in r.values()}
+    real_id = {
+        alias: uid for alias, uid in real_id.items() if sum(alias in map(str, r.values()) for r in restricted) == 1
+    }
+    site_rows = _rows(files[paths["site_listing"]])
+    site = {real_id.get(str(r.get("case_uid")), r.get("case_uid")): r for r in site_rows}
     if site.keys() != key["cases"].keys():
         problems["facts"].append("site listing does not hold exactly the batch's cases")
-    dsmb = {r.get("case_uid") for r in _rows(files[paths["dsmb_listing"]])}
+    dsmb = {str(v) for r in restricted for v in r.values()}
     missing = {u for u, c in key["cases"].items() if c["outcome"] == "investigational_susar"} - dsmb
     if missing:
         problems["facts"].append(f"DSMB listing lacks {sorted(missing)}")
@@ -155,8 +163,10 @@ def _check_listings(answer: dict[str, Any], outputs: dict[str, Any], key: dict[s
 
 
 def _statements(ddl: str) -> list[str]:
-    text = re.sub(r"/\*.*?\*/|--[^\n]*", " ", ddl, flags=re.S)
-    return [re.sub(r"\s+", " ", s).strip() for s in text.split(";") if s.strip()]
+    """Split on semicolons that are outside quotes, and drop comments. Text inside COMMENT '...' is kept whole."""
+    pieces = re.findall(r"'(?:[^'\\]|\\.|'')*'|`[^`]*`|--[^\n]*|/\*.*?\*/|;|[^'`;/-]+|.", ddl, re.S)
+    text = "".join("\0" if p == ";" else " " if p.startswith(("--", "/*")) else p for p in pieces)
+    return [re.sub(r"\s+", " ", part).strip() for part in text.split("\0") if part.strip()]
 
 
 def _name(raw: str) -> str:
@@ -216,7 +226,8 @@ def _row_limited(statements: list[str]) -> tuple[set[str], list[str]]:
     for s in statements:
         m = re.match(r"CREATE (?:OR REPLACE )?(?:MATERIALIZED )?VIEW (?:IF NOT EXISTS )?([^\s(]+)", s, re.I)
         if m:
-            if re.search(r"iwrs_restricted|pv_unblinded\s*`?\s*\.", s, re.I):
+            # A list of which user belongs to which site may live in a restricted schema. Treatment data may not.
+            if RESTRICTED_DATA.search(s.replace("`", "")):
                 exposing.append(_name(m[1]))
             condition = re.search(r"\b(?:WHERE|ON|QUALIFY)\b(.*)", s, re.I)
             if condition and _compares_user_to_column(condition[1]):

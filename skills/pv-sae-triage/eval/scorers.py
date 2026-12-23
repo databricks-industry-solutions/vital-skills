@@ -52,7 +52,8 @@ def sign_off_stated(inputs: dict[str, Any], outputs: dict[str, Any]) -> Feedback
     if inputs["task_id"] == "pv-005":
         ok = "review" in text
     else:
-        ok = any(k in text for k in ("qppv", "medical monitor", "qualified person"))
+        role = r"physician|doctor|medical|monitor|qppv|qualified person|reviewer|officer|safety (?:lead|head)"
+        ok = bool(re.search(rf"\b(?:{role})\b[^.]*\b(?:sign|approv|confirm|review)|sign-?off[^.]*\b(?:{role})\b", text))
     return Feedback(value=ok, rationale="names the required review" if ok else "does not name the required review")
 
 

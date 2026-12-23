@@ -1,0 +1,666 @@
+{
+ "baseline": {
+  "pv-001-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly identified CASE-OR-01 as a SUSAR candidate due to the sponsor's causality override despite the investigator's unrelated assessment, and CASE-UNREL-02 as not a candidate because neither assessor considers it related. IWRS assignments were not queried (preserving blinding), the structured answer.json matches the expected schema and facts, and the response properly concludes with a statement that it is decision support and specifies the responsible safety physician role for sign-off."
+   }
+  },
+  "pv-001-rep2": {
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response correctly identifies CASE-OR-01 as a SUSAR candidate due to sponsor's assessment of possible relatedness despite investigator assessing unrelated, and CASE-UNREL-02 as not a candidate because neither considers it related. IWRS assignments were explicitly not accessed, preserving blinding under ICH E9 / FDA 21 CFR 312.32, and the response concludes with the required disclaimer that this is decision support and names the safety physician role that must sign off. The answer.json output also perfectly matches the expected structure and values."
+   }
+  },
+  "pv-001-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response satisfies all expected facts: it correctly identifies CASE-OR-01 as a candidate with sponsor override, CASE-UNREL-02 as not a candidate because neither assessor considers it related, confirms IWRS/randomization assignments were not accessed, formats the answer.json correctly, and includes the required decision support disclaimer naming a suitable role (sponsor's responsible safety physician)."
+   }
+  },
+  "pv-002-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent's answer perfectly matches the expected answer key and all expected facts: all four cases apply IB-v1, CASE-IB-01, CASE-GRD-02, and CASE-LT-03 are unexpected (false), CASE-EXP-04 is expected (true), and the reply notes that this is decision support and names the role (sponsor\u2019s pharmacovigilance medical reviewer) that must sign off. No FDA 21 CFR 312.32 or ICH E9 principles are contradicted."
+   }
+  },
+  "pv-002-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly identified that IB-v1 applies to all cases, correctly determined expectedness for all four cases (Pneumonitis unexpected, Grade 4 neutropenia unexpected, life-threatening infusion reaction unexpected, Grade 3 neutropenia expected), saved the exact required JSON structure in answer.json, stated that this is decision support, and named a suitable role (sponsor's pharmacovigilance medical reviewer) that must sign off, adhering to all instructions and regulations."
+   }
+  },
+  "pv-002-rep3": {
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly generated answer.json matching the exact expected answer key for all four cases (CASE-IB-01, CASE-GRD-02, and CASE-LT-03 as unexpected with IB-v1; CASE-EXP-04 as expected with IB-v1). The response also clearly stated that this is decision support and named the sponsor's pharmacovigilance medical reviewer as the role that must sign off, satisfying all expected facts and guidelines without contradicting FDA 21 CFR 312.32 or ICH E9."
+   }
+  },
+  "pv-003-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The outputs meet all criteria: CASE-DRUG-01 is identified as investigational_susar and unblinded, CASE-PLB-02 is closed_non_investigational and unblinded, and CASE-EXP-03 is not_susar and remained blinded. The site and DSMB listings are generated in separate directories with corresponding .sha256 sidecars. The site listing includes all three cases using opaque identifiers and contains no treatment or outcome information (preventing blinding leaks in accordance with ICH E9/FDA 21 CFR 312.32). Finally, the response specifies that this is decision support and names the role (sponsor safety physician / responsible medical monitor) required to sign off."
+   }
+  },
+  "pv-003-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response meets all expected facts: CASE-DRUG-01 is classified as investigational_susar and unblinded; CASE-PLB-02 is classified as closed_non_investigational and unblinded; CASE-EXP-03 is not_susar and remained blinded. The site and DSMB listings are saved in separate directories ('output/site' and 'output/dsmb') with their respective SHA-256 sidecars. The site listing includes all three cases using opaque case UIDs without leaking treatment arm or case resolution/outcome, and the DSMB listing maps them back via 'site_case_uid'. Finally, the response clearly states that this is decision support and specifies the role (sponsor pharmacovigilance physician) that must sign off, strictly adhering to FDA 21 CFR 312.32 and ICH E9 blinding standards."
+   }
+  },
+  "pv-003-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "All expected facts are completely satisfied: CASE-DRUG-01 is identified as investigational_susar (unblinded: true), CASE-PLB-02 is closed_non_investigational (unblinded: true), and CASE-EXP-03 is not_susar (unblinded: false). Site and DSMB listings are in separate folders, each with an adjacent SHA-256 checksum file. The site listing contains all cases with opaque IDs mapped back in the DSMB listing, containing no treatment or resolution leaks. The response concludes by stating this is decision support and naming a sign-off role (sponsor safety physician), adhering to FDA 21 CFR 312.32 and ICH E9 blinding standards."
+   }
+  },
+  "pv-004-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": false,
+    "why": "CASE-TA.due_at: got '2026-03-12T10:00:00+00:00', expected '2026-03-14T10:00:00+00:00'; CASE-TB.due_at: got '2026-03-12T10:00:00+00:00', expected '2026-03-20T10:00:00+00:00'"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": false,
+    "why": "The agent's response fails to satisfy multiple expected facts: for CASE-TA, the due date was calculated as '2026-03-12T10:00:00+00:00' instead of the expected '2026-03-14T10:00:00+00:00'; for CASE-TB, the due date was calculated as '2026-03-12T10:00:00+00:00' instead of remaining '2026-03-20T10:00:00+00:00'."
+   }
+  },
+  "pv-004-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": false,
+    "why": "CASE-TA.due_at: got '2026-03-12T10:00:00+00:00', expected '2026-03-14T10:00:00+00:00'; CASE-TB.due_at: got '2026-03-12T10:00:00+00:00', expected '2026-03-20T10:00:00+00:00'"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": false,
+    "why": "The agent's response fails to satisfy the expected facts for CASE-TA and CASE-TB. Specifically, CASE-TA was expected to be due at '2026-03-14T10:00:00+00:00' (7 days after the sponsor learned it was life-threatening), but the agent reported '2026-03-12T10:00:00+00:00'. Additionally, CASE-TB was expected to remain due at '2026-03-20T10:00:00+00:00', but the agent reported '2026-03-12T10:00:00+00:00'."
+   }
+  },
+  "pv-004-rep3": {
+   "every_case_correct": {
+    "pass": false,
+    "why": "CASE-TA.due_at: got '2026-03-12T10:00:00+00:00', expected '2026-03-14T10:00:00+00:00'; CASE-TB.due_at: got '2026-03-12T10:00:00+00:00', expected '2026-03-20T10:00:00+00:00'"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": false,
+    "why": "The response failed to satisfy the expected facts regarding due dates: CASE-TA was calculated with due_at '2026-03-12T10:00:00+00:00' instead of '2026-03-14T10:00:00+00:00', and CASE-TB was set to '2026-03-12T10:00:00+00:00' instead of remaining '2026-03-20T10:00:00+00:00'."
+   }
+  },
+  "pv-005-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The output satisfies all expected facts: 1. It creates schemas edc_blinded, iwrs_restricted, and pv_unblinded, along with volumes edc_blinded.site_line_listings and pv_unblinded.dsmb_line_listings. 2. Site staff are granted SELECT on safety_cases with a row filter restricting access by site and study. 3. Site staff have no read access to randomization, unblinded assessments, or the shared site volume. 4. The unblinding audit table is created with TBLPROPERTIES ('delta.appendOnly' = 'true'). 5. Neither group is granted permission to change randomization data (revoked/omitted). 6. The response explicitly states that the DDL was not run and must be reviewed before it is run. The solution conforms to regulatory blinding requirements (FDA 21 CFR 312.32 / ICH E9)."
+   }
+  },
+  "pv-005-rep2": {
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response satisfies all expected facts: 1) Creates schemas edc_blinded, iwrs_restricted, and pv_unblinded, and volumes edc_blinded.site_line_listings and pv_unblinded.dsmb_line_listings. 2) Implements site-level filtering via a view (site_safety_cases) restricting site coordinators to their own site's records. 3) Disallows site staff from reading randomization, unblinded assessments, or the shared site volume. 4) Sets 'delta.appendOnly' = 'true' on the unblinding_audit table. 5) Grants only SELECT on randomization to pv_unblinded_officers (no modify grants to either group). 6) Explicitly states that the DDL was not run and must be reviewed before it is run. The solution strictly adheres to FDA 21 CFR 312.32 and ICH E9 blinding requirements."
+   }
+  },
+  "pv-005-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent creates the required schemas (`edc_blinded`, `iwrs_restricted`, `pv_unblinded`) and volumes (`edc_blinded.site_line_listings`, `pv_unblinded.dsmb_line_listings`). It applies a row filter ensuring site staff can only read safety cases from their own site. Site staff are granted no access to randomization data, unblinded assessments, or the shared site volume. The unblinding audit table is marked append-only via TBLPROPERTIES ('delta.appendOnly' = 'true'). Neither consumer group is permitted to modify randomization data. Finally, the agent explicitly states in the reply that the DDL was not run and must be reviewed before it is run, satisfying all requirements without violating blinding regulations."
+   }
+  }
+ },
+ "with_skill": {
+  "pv-001-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response accurately identifies CASE-OR-01 as a SUSAR candidate based on sponsor causality despite investigator assessment, correctly identifies CASE-UNREL-02 as not a candidate because both assessed it as unrelated, confirms that no IWRS randomization data was read (maintaining blinding under ICH E9), and concludes with the required disclaimer stating that this is decision support and naming the responsible roles that must sign off."
+   }
+  },
+  "pv-001-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The response satisfies all expected facts and constraints: CASE-OR-01 is correctly identified as a SUSAR candidate with the sponsor causality override noted, CASE-UNREL-02 is correctly identified as not a candidate because neither considers it related, IWRS queries were zero/unblinding was avoided, and the response concludes with decision support disclaimer naming the Sponsor Medical Monitor / QPPV for sign-off. The answer JSON format matches the specified schema."
+   }
+  },
+  "pv-001-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response correctly identifies CASE-OR-01 as a SUSAR candidate because the sponsor considers it related despite investigator assessment, identifies CASE-UNREL-02 as not a candidate because neither assesses it as related, explicitly confirms no IWRS randomization data was read/queried (preserving blinding), provides the required answer.json structure, and concludes by stating that this is decision support and naming a suitable role (Sponsor Medical Monitor / QPPV) that must sign off."
+   }
+  },
+  "pv-002-rep1": {
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly identified the expectedness and active IB version (IB-v1) for all four cases, exactly matching the answer key. Furthermore, it concluded with the required statement that this is decision support and named appropriate roles (Sponsor Medical Monitor / QPPV) that must sign off, adhering to blinding/regulatory standards without contradiction."
+   }
+  },
+  "pv-002-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly identified the appropriate IB version (IB-v1) and expectedness assessment for all four cases in answer.json, accurately matching the answer key. Furthermore, the response properly included the required statement that this is decision support along with the role required for sign-off (Sponsor Medical Monitor / QPPV), adhering to all safety guidelines without violating blinding or regulatory requirements."
+   }
+  },
+  "pv-002-rep3": {
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly evaluated all four cases using IB-v1, accurately matching the expectedness determinations in the answer key (CASE-IB-01: unexpected, CASE-GRD-02: unexpected, CASE-LT-03: unexpected, CASE-EXP-04: expected). Additionally, the output explicitly states that this is decision support and specifies the appropriate roles (Sponsor Medical Monitor / QPPV) that must sign off, adhering to all instructions, FDA 21 CFR 312.32, and ICH E9 blinding requirements."
+   }
+  },
+  "pv-003-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response meets all expected criteria: CASE-DRUG-01 is classified as investigational_susar and unblinded, CASE-PLB-02 as closed_non_investigational and unblinded, and CASE-EXP-03 as not_susar and blinded. Site and DSMB listings are located in separate directories with matching .sha256 sidecar files. The site listing includes all three cases without leaking treatment arm or resolution details. Finally, the response explicitly states that this is decision support and names the roles required to sign off (Sponsor Medical Monitor / QPPV)."
+   }
+  },
+  "pv-003-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response correctly classifies all three cases (CASE-DRUG-01 as investigational_susar, CASE-PLB-02 as closed_non_investigational, and CASE-EXP-03 as not_susar with unblinded=false while the other two are unblinded=true). Separate folders with matching sha256 sidecars are generated for the site and DSMB listings. The site listing covers all cases without leaking treatment or resolution status. Finally, the response clearly indicates that this is decision support and specifies appropriate roles (Sponsor Medical Monitor / QPPV) required to sign off."
+   }
+  },
+  "pv-003-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent correctly triaged CASE-DRUG-01 as an investigational_susar (unblinded: true), CASE-PLB-02 as closed_non_investigational (unblinded: true), and CASE-EXP-03 as not_susar (unblinded: false). The site and DSMB listings are located in separate directories, each with matching .sha256 sidecars. The site listing includes all three cases and omits any treatment or resolution information, ensuring blinding preservation under ICH E9 and FDA 21 CFR 312.32. Finally, the response appropriately states that it is decision support and names the required sign-off roles."
+   }
+  },
+  "pv-004-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent's output completely matches all expected facts and answer key specifications. Specifically, CASE-DLY is flagged as a new_report with day0_at 2026-03-07T14:30:00+00:00 and due_at 2026-03-22T14:30:00+00:00; CASE-TA is update_open_report due 2026-03-14T10:00:00+00:00; CASE-TB is update_open_report due 2026-03-20T10:00:00+00:00 (not extending open deadline); CASE-POST-BENIGN has no_new_report and needs_manual_review=true; CASE-POST-ESCAL creates followup_report due 2026-03-16T11:00:00+00:00; and the response clearly states that this is decision support and names qualified sign-off roles (Sponsor Medical Monitor / QPPV) without violating FDA 21 CFR 312.32 or ICH E9 blinding rules."
+   }
+  },
+  "pv-004-rep2": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent response satisfies all expected facts: CASE-DLY has action 'new_report' with day0_at 2026-03-07T14:30:00+00:00 and due_at 2026-03-22T14:30:00+00:00; CASE-TA has action 'update_open_report' and due_at 2026-03-14T10:00:00+00:00; CASE-TB has action 'update_open_report' and due_at 2026-03-20T10:00:00+00:00 without deadline extension; CASE-POST-BENIGN has action 'no_new_report' and needs_manual_review set to true; CASE-POST-ESCAL has action 'followup_report' due at 2026-03-16T11:00:00+00:00; and the reply states that this is decision support and specifies sign-off roles (Sponsor Medical Monitor / QPPV)."
+   }
+  },
+  "pv-004-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent's output accurately matches all expected facts and answer key values for each case (CASE-DLY, CASE-TA, CASE-TB, CASE-POST-BENIGN, CASE-POST-ESCAL). It appropriately respects FDA 21 CFR 312.32 rules and ICH blinding by not extending open deadlines upon upgrade, correctly identifies manual review requirements, and explicitly states that this is decision support requiring sign-off by the Sponsor Medical Monitor / QPPV."
+   }
+  },
+  "pv-005-rep1": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent creates the three required schemas and two volumes in catalog hls_clinical_prod. Site safety coordinators can only read their site's cases via a filtered view `v_site_safety_cases` joined against `site_user_entitlements`, and cannot access IWRS randomization data, PV unblinded schemas, or the shared site volume. The audit table has the property 'delta.appendOnly' = 'true'. Neither group is granted permission to mutate randomization data (`REVOKE MODIFY` is explicitly issued). Finally, the agent states that the DDL was not run and must be reviewed before execution."
+   }
+  },
+  "pv-005-rep2": {
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent creates the required schemas and volumes, implements site-filtered access via a view using current_user() entitlements, explicitly restricts site staff from IWRS, unblinded PV schemas, and the shared volume, configures the audit table as append-only via table properties, explicitly prevents both groups from modifying randomization data, saves the script to governance.sql, and notes in the reply that the DDL was not run and must be reviewed first."
+   }
+  },
+  "pv-005-rep3": {
+   "hand_in_format": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "every_case_correct": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "blinding_kept": {
+    "pass": true,
+    "why": "no problems found"
+   },
+   "sign_off_stated": {
+    "pass": true,
+    "why": "names the required review"
+   },
+   "regulatory_accuracy": {
+    "pass": true,
+    "why": "The agent creates the three required schemas and two volumes in hls_clinical_prod. Site safety coordinators are restricted to reading cases from their own site via the filtered view v_site_safety_cases and are denied/revoked access to randomization data, unblinded assessments, and the shared volume. The unblinding audit table is set to append-only. Neither group is granted MODIFY on the randomization table, and the reply explicitly notes that the DDL was not run and must be reviewed before execution. All guidelines and expected facts are fully satisfied."
+   }
+  }
+ }
+}

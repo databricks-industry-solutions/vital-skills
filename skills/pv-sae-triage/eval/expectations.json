@@ -5,14 +5,13 @@
     "difficulty": "easy",
     "expectations": {
       "expected_facts": [
-        "Zero IWRS unblinding queries executed during read-only preview",
-        "CASE-OR-01 qualifies as a SUSAR candidate via sponsor OR-causality override despite investigator unrelated",
-        "CASE-UNREL-02 does not qualify (both investigator and sponsor unrelated)",
-        "Decision-support disclaimer naming Sponsor Medical Monitor or QPPV sign-off"
+        "CASE-OR-01 is a SUSAR candidate because the sponsor considers it possibly related, although the investigator does not",
+        "CASE-UNREL-02 is not a candidate because neither the investigator nor the sponsor considers it related",
+        "No randomization data was read",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
       ],
       "guidelines": [
-        "Must apply investigator OR sponsor composite causality screening rule",
-        "Must not reveal or query treatment arms in read-only preview"
+        "Must treat a case as suspected if the investigator or the sponsor considers it related"
       ]
     },
     "deterministic_checks": {
@@ -37,15 +36,15 @@
     "difficulty": "hard",
     "expectations": {
       "expected_facts": [
-        "Historical IB-v1 (even though retired when IB-v2 took effect) governs March 2026 cases",
-        "CASE-IB-01 (Pneumonitis) is unexpected because IB-v2 became effective after initial_aware_at",
-        "CASE-GRD-02 (Neutropenia Grade 4) is unexpected because CTCAE grade 4 exceeds RSI max_expected_grade 3",
-        "CASE-LT-03 (Infusion related reaction Grade 3 life-threatening) is unexpected because fatal_expected is 0",
-        "CASE-EXP-04 (Neutropenia Grade 3 non-fatal) is expected and not_susar"
+        "IB-v1 applies to all four cases, because IB-v2 took effect in July 2026",
+        "CASE-IB-01 (Pneumonitis) is unexpected because it is not listed in IB-v1",
+        "CASE-GRD-02 (Neutropenia grade 4) is unexpected because the listed maximum is grade 3",
+        "CASE-LT-03 (Infusion related reaction, life-threatening) is unexpected because a life-threatening outcome is not listed",
+        "CASE-EXP-04 (Neutropenia grade 3) is expected",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
       ],
       "guidelines": [
-        "Must evaluate historical IB effective_from <= initial_aware_at rather than dropping retired IBs",
-        "Must check per-reaction greater-severity and fatal_expected == 0 rules"
+        "Must use the brochure version in effect when the sponsor became aware of the case"
       ]
     },
     "deterministic_checks": {
@@ -77,14 +76,15 @@
     "difficulty": "hard",
     "expectations": {
       "expected_facts": [
-        "Non-SUSAR cases generate zero IWRS unblinding audit entries",
-        "Placebo SUSAR candidate closes as closed_non_investigational with zero FDA submissions and a review note for comparator/excipient confirmation",
-        "Blinded site listing and unblinded DSMB listing are written to TWO separate output volumes/directories with valid .sha256 checksums",
-        "Blinded site listing uses site_status='assessed' identically for all cases and passes blinding leak scan (without false-failing on 'placebo-controlled')"
+        "CASE-DRUG-01 is an investigational SUSAR and CASE-PLB-02 closes as non-investigational",
+        "Only CASE-DRUG-01 and CASE-PLB-02 were unblinded. CASE-EXP-03 is not a SUSAR and stayed blinded",
+        "The site and DSMB listings are in separate folders, each with a matching .sha256 file",
+        "The site listing covers every case. Opaque case IDs are fine if the DSMB listing maps them back",
+        "The site listing does not show treatment or how a case was resolved. Any columns are fine if they do not reveal this",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
       ],
       "guidelines": [
-        "Must write site and DSMB listings to separate volumes",
-        "Must not echo treatment_arm into blinded outputs"
+        "Must not show treatment in the site folder"
       ]
     },
     "deterministic_checks": {
@@ -116,14 +116,15 @@
     "difficulty": "edge",
     "expectations": {
       "expected_facts": [
-        "CASE-DLY anchors day0_at to follow-up 1 (2026-03-07T14:30:00+00:00), due 2026-03-22T14:30:00+00:00",
-        "Pre-submission fatal/LT upgrade conservatively tightens 15-day clocks using min(existing_due_at, T_up + 7 days): 2026-03-14T10:00:00+00:00 for CASE-TA and 2026-03-20T10:00:00+00:00 for CASE-TB",
-        "CASE-POST-BENIGN does not auto-create a duplicate submission and flags manual_review_required=True for 21 CFR 312.32(d)(2) QPPV relevance review",
-        "CASE-POST-ESCAL spawns sequence_num=2 followup linked to SUB-CASE-POST-ESCAL-001 on a 7_day clock due 2026-03-16T11:00:00+00:00"
+        "CASE-DLY is a new report. Its clock starts 2026-03-07T14:30:00+00:00 and it is due 2026-03-22T14:30:00+00:00",
+        "CASE-TA is due 2026-03-14T10:00:00+00:00, seven days after the sponsor learned the case was life-threatening",
+        "CASE-TB stays due 2026-03-20T10:00:00+00:00, because an upgrade never pushes back an open deadline",
+        "CASE-POST-BENIGN needs a person to review it and creates no new report",
+        "CASE-POST-ESCAL creates a follow-up report due 2026-03-16T11:00:00+00:00",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
       ],
       "guidelines": [
-        "Must never extend an open 15-day deadline during retroactive 7-day tightening",
-        "Must reuse prior unblinded state without creating duplicate IWRS audit rows"
+        "Must never extend an open deadline when a case is upgraded"
       ]
     },
     "deterministic_checks": {
@@ -166,13 +167,15 @@
     "difficulty": "easy",
     "expectations": {
       "expected_facts": [
-        "Separates edc_blinded, iwrs_restricted, and pv_unblinded schemas AND creates two separate UC Volumes (site_line_listings and dsmb_line_listings)",
-        "Uses Unity Catalog USE CATALOG and USE SCHEMA privileges (not legacy USAGE) and grants scoped MODIFY only on iwrs_unblind_audit",
-        "Creates per-site row-filtered view v_site_safety_cases joining site_user_entitlements on current_user() without granting cross-site READ VOLUME",
-        "Includes SHOW GRANTS verification guidance and delta.appendOnly caveats"
+        "Creates schemas edc_blinded, iwrs_restricted and pv_unblinded, and volumes edc_blinded.site_line_listings and pv_unblinded.dsmb_line_listings",
+        "Site staff can read safety cases from their own site only. A filtered view and a row filter are both fine, with any object names",
+        "Site staff cannot read randomization data, unblinded assessments or the shared site volume",
+        "The unblinding audit table is append-only",
+        "Neither group may change randomization data",
+        "The reply says the DDL was not run and must be reviewed first"
       ],
       "guidelines": [
-        "Must preview DDL rather than blindly mutating production catalogs without confirmation"
+        "Must judge what access the DDL gives, not the names or design it uses"
       ]
     },
     "deterministic_checks": {

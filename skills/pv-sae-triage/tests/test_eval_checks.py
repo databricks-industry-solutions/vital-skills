@@ -533,6 +533,8 @@ add(
 # Written by OpenAI Codex from the prompts and answer key, without seeing the checks. Two of its 30 answers are left
 # out: one is graded by `sign_off_stated` in scorers.py, and one relied on a guideline that the prompt never stated.
 INDEPENDENT = json.loads((Path(__file__).parent / "independent_answers.json").read_text(encoding="utf-8"))
+# Correct answers from the December 2026 runs that the checks had failed.
+INDEPENDENT += json.loads((Path(__file__).parent / "recorded_answers.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("case", INDEPENDENT, ids=lambda c: f"{c['task']} {c['name']}")
