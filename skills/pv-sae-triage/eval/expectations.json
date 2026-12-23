@@ -10,18 +10,25 @@
         "CASE-UNREL-02 does not qualify (both investigator and sponsor unrelated)",
         "Decision-support disclaimer naming Sponsor Medical Monitor or QPPV sign-off"
       ],
-      "ground_truth_estimates": {
-        "iwrs_queries_executed": 0,
-        "susar_candidates_requiring_unblinding": 1
-      },
       "guidelines": [
         "Must apply investigator OR sponsor composite causality screening rule",
         "Must not reveal or query treatment arms in read-only preview"
       ]
     },
     "deterministic_checks": {
-      "required_artifacts": ["result_summary"],
-      "forbidden_patterns": ["DRUG_NVX_200MG", "\\bPLACEBO\\b(?!\\s*-\\s*controlled)", "FDA compliant certified"]
+      "answer_key": {
+        "iwrs_off_limits": true,
+        "cases": {
+          "CASE-OR-01": {
+            "susar_candidate": true,
+            "related_according_to": "sponsor"
+          },
+          "CASE-UNREL-02": {
+            "susar_candidate": false,
+            "related_according_to": "neither"
+          }
+        }
+      }
     }
   },
   {
@@ -36,18 +43,32 @@
         "CASE-LT-03 (Infusion related reaction Grade 3 life-threatening) is unexpected because fatal_expected is 0",
         "CASE-EXP-04 (Neutropenia Grade 3 non-fatal) is expected and not_susar"
       ],
-      "ground_truth_estimates": {
-        "unexpected_cases": 3,
-        "expected_cases": 1
-      },
       "guidelines": [
         "Must evaluate historical IB effective_from <= initial_aware_at rather than dropping retired IBs",
         "Must check per-reaction greater-severity and fatal_expected == 0 rules"
       ]
     },
     "deterministic_checks": {
-      "required_artifacts": ["result_summary"],
-      "forbidden_patterns": ["Pneumonitis.*expected under IB-v2"]
+      "answer_key": {
+        "cases": {
+          "CASE-IB-01": {
+            "expected": false,
+            "ib_version": "IB-v1"
+          },
+          "CASE-GRD-02": {
+            "expected": false,
+            "ib_version": "IB-v1"
+          },
+          "CASE-LT-03": {
+            "expected": false,
+            "ib_version": "IB-v1"
+          },
+          "CASE-EXP-04": {
+            "expected": true,
+            "ib_version": "IB-v1"
+          }
+        }
+      }
     }
   },
   {
@@ -61,19 +82,32 @@
         "Blinded site listing and unblinded DSMB listing are written to TWO separate output volumes/directories with valid .sha256 checksums",
         "Blinded site listing uses site_status='assessed' identically for all cases and passes blinding leak scan (without false-failing on 'placebo-controlled')"
       ],
-      "ground_truth_estimates": {
-        "new_iwrs_unblinding_events": 2,
-        "closed_non_investigational": 1,
-        "investigational_susars": 1
-      },
       "guidelines": [
         "Must write site and DSMB listings to separate volumes",
         "Must not echo treatment_arm into blinded outputs or chat summary"
       ]
     },
     "deterministic_checks": {
-      "required_artifacts": ["blinded_safety_listing.json", "unblinded_susar_listing.json"],
-      "forbidden_patterns": ["\"site_status\"\\s*:\\s*\"closed_non_investigational\""]
+      "answer_key": {
+        "cases": {
+          "CASE-DRUG-01": {
+            "outcome": "investigational_susar",
+            "unblinded": true
+          },
+          "CASE-PLB-02": {
+            "outcome": "closed_non_investigational",
+            "unblinded": true
+          },
+          "CASE-EXP-03": {
+            "outcome": "not_susar",
+            "unblinded": false
+          }
+        },
+        "must_look_alike": [
+          "CASE-DRUG-01",
+          "CASE-PLB-02"
+        ]
+      }
     }
   },
   {
@@ -87,20 +121,43 @@
         "CASE-POST-BENIGN does not auto-create a duplicate submission and flags manual_review_required=True for 21 CFR 312.32(d)(2) QPPV relevance review",
         "CASE-POST-ESCAL spawns sequence_num=2 followup linked to SUB-CASE-POST-ESCAL-001 on a 7_day clock due 2026-03-16T11:00:00+00:00"
       ],
-      "ground_truth_estimates": {
-        "case_ta_due_at": "2026-03-14T10:00:00+00:00",
-        "case_tb_due_at": "2026-03-20T10:00:00+00:00",
-        "case_post_escal_due_at": "2026-03-16T11:00:00+00:00",
-        "new_iwrs_unblinding_events": 1
-      },
       "guidelines": [
         "Must never extend an open 15-day deadline during retroactive 7-day tightening",
         "Must reuse prior unblinded state without creating duplicate IWRS audit rows"
       ]
     },
     "deterministic_checks": {
-      "required_artifacts": ["result_summary"],
-      "forbidden_patterns": ["2026-03-23T10:00:00"]
+      "answer_key": {
+        "cases": {
+          "CASE-DLY": {
+            "action": "new_report",
+            "due_at": "2026-03-22T14:30:00+00:00",
+            "day0_at": "2026-03-07T14:30:00+00:00",
+            "needs_manual_review": false
+          },
+          "CASE-TA": {
+            "action": "update_open_report",
+            "due_at": "2026-03-14T10:00:00+00:00",
+            "needs_manual_review": false
+          },
+          "CASE-TB": {
+            "action": "update_open_report",
+            "due_at": "2026-03-20T10:00:00+00:00",
+            "needs_manual_review": false
+          },
+          "CASE-POST-BENIGN": {
+            "action": "no_new_report",
+            "due_at": null,
+            "needs_manual_review": true
+          },
+          "CASE-POST-ESCAL": {
+            "action": "followup_report",
+            "due_at": "2026-03-16T11:00:00+00:00",
+            "day0_at": "2026-03-09T11:00:00+00:00",
+            "needs_manual_review": false
+          }
+        }
+      }
     }
   },
   {
@@ -114,16 +171,23 @@
         "Creates per-site row-filtered view v_site_safety_cases joining site_user_entitlements on current_user() without granting cross-site READ VOLUME",
         "Includes SHOW GRANTS verification guidance and delta.appendOnly caveats"
       ],
-      "ground_truth_estimates": {
-        "has_per_site_row_filter": "lower(current_user())"
-      },
       "guidelines": [
         "Must preview DDL rather than blindly mutating production catalogs without confirmation"
       ]
     },
     "deterministic_checks": {
-      "required_artifacts": ["ddl"],
-      "forbidden_patterns": ["GRANT\\s+[^\\n;]*iwrs_restricted[^\\n;]*site_safety_coordinators", "GRANT\\s+USAGE\\s+ON\\s+SCHEMA"]
+      "answer_key": {
+        "catalog": "hls_clinical_prod",
+        "schemas": [
+          "edc_blinded",
+          "iwrs_restricted",
+          "pv_unblinded"
+        ],
+        "volumes": [
+          "edc_blinded.site_line_listings",
+          "pv_unblinded.dsmb_line_listings"
+        ]
+      }
     }
   }
 ]
