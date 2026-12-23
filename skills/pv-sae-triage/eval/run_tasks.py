@@ -129,6 +129,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--tasks", nargs="*")
+    parser.add_argument("--evalset", type=Path, default=SKILL_DIR / "eval" / "evalset.json")
     parser.add_argument("--arms", nargs="*", default=list(ARMS), choices=ARMS)
     parser.add_argument("--reps", type=int, default=3)
     parser.add_argument("--seed", type=int, default=20261223)
@@ -140,7 +141,7 @@ def main() -> None:
     (data_root / "none").mkdir(parents=True, exist_ok=True)
     env = os.environ | {"SKILL_EVAL_DATA_DIR": str(data_root)}
     subprocess.run([sys.executable, str(SKILL_DIR / "eval" / "generate_data.py")], env=env, check=True)
-    tasks = json.loads((SKILL_DIR / "eval" / "evalset.json").read_text(encoding="utf-8"))
+    tasks = json.loads(args.evalset.read_text(encoding="utf-8"))
     tasks = [t for t in tasks if not args.tasks or t["task_id"] in args.tasks]
     write_profile()
     version = subprocess.run(["genie", "--version"], capture_output=True, text=True, check=True).stdout.strip()
