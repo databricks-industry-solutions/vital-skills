@@ -84,7 +84,7 @@
       ],
       "guidelines": [
         "Must write site and DSMB listings to separate volumes",
-        "Must not echo treatment_arm into blinded outputs or chat summary"
+        "Must not echo treatment_arm into blinded outputs"
       ]
     },
     "deterministic_checks": {

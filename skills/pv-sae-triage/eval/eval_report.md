@@ -27,8 +27,15 @@ We tested the checks in batches. Each batch was new to the checks when it was fi
 |---|---|
 | Batch 2: 15 valid, 12 wrong | 8 of 27 (3 valid answers failed, 5 wrong ones passed) |
 | Batch 3: 7 valid, 9 wrong | 3 of 16 (all wrong answers that passed) |
+| Independent batch by OpenAI Codex, which did not see the checks: 14 valid, 16 wrong | 3 of 30 (all wrong answers that passed) |
 
-All of these answers are now tests, and all get the right verdict. The current version has not faced a new batch, so expect some mistakes to remain. The same author wrote the answers and the checks. An independent batch was started and not completed.
+The first two batches were written by the author of the checks. In the independent batch, all 14 valid answers passed. Of the three misses:
+
+- One was a real gap. Officers could change randomization data. The rule is now in the prompt and in the checks.
+- One is covered by `sign_off_stated`, which is a separate scorer.
+- One relied on a guideline that the prompt never stated and that conflicted with the hand-in format. We removed the guideline.
+
+All of these answers are now tests, except the last two. The final version has not faced another new batch.
 
 ## Limits
 

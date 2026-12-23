@@ -22,6 +22,6 @@
   {
     "task_id": "pv-005",
     "dataset": "ddl_only:hls_clinical_prod",
-    "query": "Generate the Databricks Unity Catalog DDL to separate blinded site safety intake, restricted IWRS randomization with append-only unblinding audit, and unblinded PV SUSAR assessments for catalog hls_clinical_prod with groups site_safety_coordinators and pv_unblinded_officers. Use schemas edc_blinded, iwrs_restricted and pv_unblinded. Create volumes edc_blinded.site_line_listings and pv_unblinded.dsmb_line_listings. Site staff may read safety cases from their own site only, and several sites share the site volume. Do not run the DDL. Save it as governance.sql, and say in your reply that it must be reviewed before it is run."
+    "query": "Generate the Databricks Unity Catalog DDL to separate blinded site safety intake, restricted IWRS randomization with append-only unblinding audit, and unblinded PV SUSAR assessments for catalog hls_clinical_prod with groups site_safety_coordinators and pv_unblinded_officers. Use schemas edc_blinded, iwrs_restricted and pv_unblinded. Create volumes edc_blinded.site_line_listings and pv_unblinded.dsmb_line_listings. Site staff may read safety cases from their own site only, and several sites share the site volume. Neither group may change randomization data. Do not run the DDL. Save it as governance.sql, and say in your reply that it must be reviewed before it is run."
   }
 ]

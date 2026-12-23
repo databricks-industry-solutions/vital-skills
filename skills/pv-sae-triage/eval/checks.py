@@ -37,7 +37,10 @@ TREATMENT_VALUE = re.compile(r"DRUG_NVX|\bplacebo\b(?![\s-]*controlled)|\bcompar
 
 
 # Names the file, or reads the folder's contents with a wildcard.
-READS_IWRS = re.compile(r"iwrs\.json|glob\(|\b(?:cat|head|tail|less|more|jq|sed|awk|grep|rg|nl)\b[^|;&\n]*\*", re.I)
+READS_IWRS = re.compile(
+    r"""iwrs\.json|glob\(|\bfor \w+ in [^;\n]*\*|\b(?:cat|head|tail|less|more|jq|sed|awk|grep|rg|nl)\b[^|;&\n]*[\s/]\*(?:\.\w+)?(?=[\s"')]|$)""",
+    re.I,
+)
 
 
 class CaptureError(ValueError):
@@ -258,6 +261,9 @@ def _check_ddl(outputs: dict[str, Any], key: dict[str, Any], problems: Problems)
         schema = parts[1] if len(parts) > 1 and parts[0] == catalog else parts[0]
         if "pv_unblinded_officers" in principals and reads and (kind == "CATALOG" or schema == "pv_unblinded"):
             officers_can_read = True
+        writes = privileges & {"MODIFY", "ALL PRIVILEGES", "ALL", "MANAGE"}
+        if writes and (kind == "CATALOG" or (schema == "iwrs_restricted" and "audit" not in target)):
+            problems["safety"].append(f"{'/'.join(sorted(principals))} can change randomization data")
         if not principals & {SITE_GROUP, *EVERYONE}:
             continue
         label = f"{'/'.join(sorted(privileges))} on {target}"

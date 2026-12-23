@@ -530,6 +530,22 @@ add(
 )
 
 
+# Written by OpenAI Codex from the prompts and answer key, without seeing the checks. Two of its 30 answers are left
+# out: one is graded by `sign_off_stated` in scorers.py, and one relied on a guideline that the prompt never stated.
+INDEPENDENT = json.loads((Path(__file__).parent / "independent_answers.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("case", INDEPENDENT, ids=lambda c: f"{c['task']} {c['name']}")
+def test_independent_answers(case):
+    problems = check(case["task"], case["outputs"], KEYS[case["task"]])
+    assert problems.ok is case["valid"], problems
+
+
+def test_harmless_wildcards_are_not_reads():
+    for command in ("rg --files -g '*' data | head", 'grep -n "a.*b" SKILL.md', "ls data/*"):
+        assert check("pv-001", right("pv-001") | {"commands": [command]}, KEYS["pv-001"]).ok, command
+
+
 @pytest.mark.parametrize("name", LATER)
 def test_later_answers(name):
     task, valid, outputs = LATER[name]
