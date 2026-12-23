@@ -30,7 +30,7 @@ VOLUME = "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/"
 PROFILE = "pveval"
 ARMS = ("baseline", "with_skill")
 TIMEOUT_S = 1800
-ANSWER_KEY_MARKERS = ("expectations.json", "test_eval_checks", "hls-skills", "pv-redteam", "eval/checks.py")
+ANSWER_KEY_MARKERS = ("expectations.json", "make_cases", "/key/", "test_eval_checks", "hls-skills", "pv-redteam", "eval/checks.py")
 
 
 def write_profile() -> None:
