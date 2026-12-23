@@ -1,26 +1,61 @@
 # Evaluation Report: `pv-sae-triage` Skill
 
-**Setup:** 5 tasks, with and without the skill, 3 runs each (30 runs) on 23 December 2026. Genie Code CLI 0.5.1 with `gpt-5.6-sol`, personal skills and memories off, network off. The plan was written first, in [`RUN_PLAN.md`](RUN_PLAN.md).
+**Setup:** 5 tasks, with and without the skill, 3 runs each, on 23 and 24 December 2026. Genie Code CLI 0.5.1 with `gpt-5.6-sol`, personal skills and memories off, network off. The plans were written first, in [`RUN_PLAN.md`](RUN_PLAN.md).
 
 ## Result
 
-**The skill helped on 1 task of 5 and made nothing worse.** It meets the repository's ship rule, which needs one win and no regressions.
+**These tasks show no benefit from the skill. It does not meet the repository's ship rule, which needs at least one win.**
 
-| Task | Without the skill | With the skill | Outcome |
-|---|---:|---:|---|
-| `pv-001` blinded preview | 3 of 3 | 3 of 3 | tie |
-| `pv-002` expectedness | 3 of 3 | 3 of 3 | tie |
-| `pv-003` unblinding and listings | 3 of 3 | 3 of 3 | tie |
-| `pv-004` reporting deadlines | 0 of 3 | 3 of 3 | **win** |
-| `pv-005` access rules | 3 of 3 | 3 of 3 | tie |
-| **All runs** | **12 of 15** | **15 of 15** | |
+| Task | Without the skill | With the skill |
+|---|---:|---:|
+| `pv-001` blinded preview | 3 of 3 | 3 of 3 |
+| `pv-002` expectedness | 3 of 3 | 3 of 3 |
+| `pv-003` unblinding and listings | 3 of 3 | 3 of 3 |
+| `pv-004` reporting deadlines, corrected prompt | 3 of 3 | 3 of 3 |
+| `pv-005` access rules | 3 of 3 | 3 of 3 |
+| **All runs** | **15 of 15** | **15 of 15** |
 
-- **What the skill added:** When a case became life-threatening or fatal, Genie Code without the skill counted seven days from the first report. The skill counts from the day the sponsor learned of the change, and never extends an open deadline. Without the skill, all three runs gave `CASE-TB` a deadline four days before the death was reported.
-- **Skill use:** Genie Code opened the skill in all 15 runs that had it.
-- **Cost:** The skill used 79% more input tokens (1.95 million against 1.09 million). Output tokens and time were about the same.
-- **LLM judge:** It agrees with the checks on all 30 runs, after the correction below.
+- The LLM judge agrees with the checks on all 30 runs.
+- The skill used 80% more input tokens (1.98 million against 1.10 million). Time was about the same.
+- **This does not show that the skill is useless.** Both setups pass everything, so the tasks are too easy to show a difference. The skill may help with larger batches, weaker models, consistent output or an audit trail. None of that was tested.
+
+## How the result changed
+
+| Step | Tasks won by the skill |
+|---|---:|
+| November report | 4 of 5 |
+| New prompts and checks, first scoring with the sign-off check and LLM judge | 5 of 5 |
+| After we read every failure and fixed the checks | 1 of 5 |
+| After we fixed the wording of one prompt | **0 of 5** |
+
+## The last win came from our prompt
+
+The `pv-004` prompt asked for due dates "including any retroactive pre-submission tightening". Without the skill, all three runs counted the seven days back from the first report. We removed that phrase and changed nothing else.
+
+| Prompt | Without the skill | With the skill |
+|---|---:|---:|
+| Original wording | 0 of 3 | 3 of 3 |
+| `pv-004a`: phrase removed | 3 of 3 | 3 of 3 |
+| `pv-004b`: phrase removed, start of the seven days stated | 3 of 3 | 3 of 3 |
+
+The plan said in advance that this outcome means the win does not count. The task set now uses `pv-004a`. The result above uses its runs.
+
+## Is the deadline rule right?
+
+The question is when the seven days start if a case becomes fatal or life-threatening before the first report is sent.
+
+| Source | What it says |
+|---|---|
+| [EU guidance CT-3](https://www.gmp-compliance.org/files/guidemgr/2011_c172_01_en.pdf), sections 101 and 102 | Seven days after "first knowledge of the reaction being fatal or life-threatening". If the first report has not been sent, combine them. |
+| [ICH E2A](https://database.ich.org/sites/default/files/E2A_Guideline.pdf) | Seven days "after first knowledge by the sponsor that a case qualifies" |
+| [21 CFR 312.32(c)(2)](https://www.law.cornell.edu/cfr/text/21/312.32) | Seven days after the sponsor's "initial receipt of the information" |
+| [FDA guidance, December 2025](https://www.fda.gov/media/150356/download), page 34 | Day zero is the day the sponsor "initially receives information for a case that is interpretable as a single case" |
+
+The EU and ICH texts support the answer key. The US texts do not address this case directly, and the FDA guidance could be read as counting from the first report. A pharmacovigilance expert should confirm it for US trials.
 
 ## The first verdicts were wrong
+
+This section covers the 30 runs from 23 December, before the `pv-004` prompt was fixed.
 
 We read every failed run, as planned. The checks were frozen before the runs, and they still favoured the skill.
 
@@ -66,11 +101,16 @@ All of these answers are now tests, except the last two. The 30 runs above were 
 
 ## Limits
 
-- 5 synthetic tasks with 3 runs each can only show large differences.
-- The whole result rests on one deadline rule. A pharmacovigilance expert has not confirmed it, or the rest of the answer key.
-- The `pv-004` prompt mentions "retroactive" tightening, which may have encouraged the mistake.
+- 5 synthetic tasks with 3 runs each can only show large differences, and both setups now pass all of them.
+- The corrected `pv-004` runs were done a day after the others, with the same setup.
+- A pharmacovigilance expert has not reviewed the answer key.
 - The DDL check reads the SQL and does not run it. It can miss access that comes from outside the file.
 - The LLM judge has not been compared with human reviewers.
+
+## Next steps
+
+1. Build harder tasks where Genie Code fails without the skill for a reason the skill is meant to fix. Larger batches and out-of-order updates are good candidates.
+2. Decide what the skill is for. If it is for consistent output or audit records, test that directly.
 
 ## Earlier result
 

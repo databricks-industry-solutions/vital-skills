@@ -4,7 +4,7 @@ Paired Genie Code benchmark suite following `skills/skill-eval/SKILL.md`.
 
 ## Status
 
-Last run: 23 December 2026. The skill won 1 task of 5, with no regressions. See [`eval_report.md`](eval_report.md). The November scores in `archive/2026-11-29/` are no longer valid.
+Last run: 24 December 2026. Both setups pass all 15 runs, so these tasks show no benefit from the skill and the ship gate fails. Harder tasks are needed. See [`eval_report.md`](eval_report.md). The November scores in `archive/2026-11-29/` are no longer valid.
 
 ## Files
 - `evalset.json`: 5 prompts. Each one states the hand-in format, so both arms get the same instructions.
@@ -12,6 +12,7 @@ Last run: 23 December 2026. The skill won 1 task of 5, with no regressions. See 
 - `generate_data.py`: writes the synthetic cases to `SKILL_EVAL_DATA_DIR` (default `/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage`).
 - `checks.py`: compares each answer case by case. Uses only the standard library.
 - `scorers.py`: MLflow scorers `hand_in_format`, `every_case_correct`, `blinding_kept`, `sign_off_stated`, and the LLM judge `regulatory_accuracy`.
+- `pv004_wording.json`: the three versions of the `pv-004` prompt that we compared.
 - `RUN_PLAN.md`: how the result is judged, written before the runs.
 - `run_tasks.py`: runs every task in Genie Code CLI and captures the outputs.
 - `score_pv_sae_triage.py`: scores the captured runs with MLflow and compares the arms.
