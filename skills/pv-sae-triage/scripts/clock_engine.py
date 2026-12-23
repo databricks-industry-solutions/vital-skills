@@ -531,7 +531,7 @@ def reconcile_submission_obligations(
     escalating_rep: dict[str, Any] | None = None
     running_grade = prev_grade
     running_ser = dict(prev_ser)
-    new_fatal_or_lt = False
+    first_fatal_rep: dict[str, Any] | None = None
 
     for rep in unseen_reports:
         rep_grade = int(rep["ctcae_grade"])
@@ -543,16 +543,23 @@ def reconcile_submission_obligations(
         new_ser_flag = any(rep_ser[f] and not running_ser[f] for f in SERIOUSNESS_FLAGS)
         running_grade = max(running_grade, rep_grade)
         running_ser = _merge_seriousness([running_ser, rep_ser])
-        if newly_fatal:
-            new_fatal_or_lt = True
+        if newly_fatal and first_fatal_rep is None:
+            first_fatal_rep = rep
         if (grade_increased or new_ser_flag) and escalating_rep is None:
             escalating_rep = rep
 
     if escalating_rep is None:
         return subs, True
 
-    fu_day0 = _report_clock_anchor(escalating_rep, fatal_or_lt=new_fatal_or_lt)
-    fu_clock, fu_due = compute_clock_deadline(fu_day0, fatal_or_lt=new_fatal_or_lt)
+    # Each clock runs from its own report. The 7 days start when fatal/LT news arrives, not at an earlier, milder update.
+    fu_day0 = _report_clock_anchor(escalating_rep, fatal_or_lt=False)
+    fu_clock, fu_due = compute_clock_deadline(fu_day0, fatal_or_lt=False)
+    if first_fatal_rep is not None:
+        fatal_day0 = _report_clock_anchor(first_fatal_rep, fatal_or_lt=True)
+        _, fatal_due = compute_clock_deadline(fatal_day0, fatal_or_lt=True)
+        fu_clock = "7_day"
+        if parse_utc_iso(fatal_due) <= parse_utc_iso(fu_due):
+            fu_day0, fu_due = fatal_day0, fatal_due
     next_seq = int(latest_sub["sequence_num"]) + 1
     subs.append(
         {
