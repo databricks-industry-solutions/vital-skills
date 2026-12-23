@@ -28,12 +28,12 @@
 | Missing effective IB | **No** (0 IWRS queries) | `manual_review_missing_ib` | Halts unblinding until historical IB is loaded |
 | Any SUSAR leg `False` (no filed history) | **No** (0 IWRS queries) | `not_susar` | `unblinded = False`, `treatment_arm = None` |
 | Any SUSAR leg `False` (already has filed submission) | Reuses prior state (0 new queries) | `reassessment_review_required` | Preserves filed `submissions` history for QPPV review (never erases filed reports) |
-| All 3 legs `True`, `is_investigational_drug == 0` | **Yes, once** (scoped per subject) | `closed_non_investigational` | Closed for IND screening; flagged to verify active-comparator / placebo-excipient obligations |
+| All 3 legs `True`, `is_investigational_drug == 0` | **Yes, once** (scoped per subject) | `closed_non_investigational` | Closed for IND screening. `manual_review_required = True` until active-comparator / placebo-excipient obligations are verified |
 | All 3 legs `True`, `is_investigational_drug == 1` | **Yes, once** (reused across follow-ups & retries) | `susar_pending_submission` / `susar_retry_pending` / `susar_submitted` | Expedited IND submission obligation tracked |
 
 ## 4. Regulatory Clocks, Conservative Tightening & Follow-Ups
 
-> **Time-zone & interpretation note:** FDA 21 CFR §312.32 counts calendar days; the engine uses conservative exact UTC `+7 days (+168h)` and `+15 days (+360h)` deadlines and the conservative `min(existing_due_at, T_up + 7 days)` rule so an upgrade never extends an open deadline.
+> **Time-zone & interpretation note:** FDA 21 CFR §312.32 counts calendar days; the engine uses conservative exact UTC `+7 days (+168h)` and `+15 days (+360h)` deadlines and the conservative `min(existing_due_at, T_up + 7 days)` rule so an upgrade never extends an open deadline. The FDA guidance of December 2025 does not say when the 7 days start if a case becomes fatal or life-threatening before the first report is filed. This engine counts from the report that brings that news, as [EU guidance CT-3](https://www.gmp-compliance.org/files/guidemgr/2011_c172_01_en.pdf) (sections 101 and 102) and [ICH E2A](https://database.ich.org/sites/default/files/E2A_Guideline.pdf) do. Confirm this with your QPPV.
 
 | Scenario | `report_clock` | `day0_at` Anchor | `due_at` |
 |---|---|---|---|

@@ -120,8 +120,7 @@ All of these answers are now tests, except the last two. The 30 runs above were 
 ## Next steps
 
 1. Ask a pharmacovigilance expert to review the rules and the answer keys.
-2. Make the skill's documents say whether placebo cases need review.
-3. Decide if the skill's code earns its upkeep, given that one page of rules gives the same answers.
+2. Decide if the skill's code earns its upkeep, given that one page of rules gives the same answers.
 
 ## Earlier result
 

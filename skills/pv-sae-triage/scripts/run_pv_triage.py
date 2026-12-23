@@ -303,6 +303,7 @@ def run_pv_triage(
                     subs = []
             elif not is_drug:
                 pv_status = "closed_non_investigational"
+                manual_review_required = True
                 review_notes.append(
                     "Non-investigational arm candidate closed for IND screening; verify active-comparator "
                     "or placebo-excipient reporting obligations under protocol before final QPPV sign-off."

@@ -183,6 +183,7 @@ def test_historical_ib_missing_ib_fail_closed_and_selective_unblinding(tmp_path:
     assert by_uid["C-NOIB"]["pv_status"] == "manual_review_missing_ib" and by_uid["C-NOIB"]["unblinded"] is False
     assert by_uid["C-IB"]["active_ib_version"] == "IB-v1" and by_uid["C-IB"]["is_unexpected"] is True
     assert by_uid["C-PLB"]["pv_status"] == "closed_non_investigational" and by_uid["C-PLB"]["submissions"] == []
+    assert by_uid["C-PLB"]["manual_review_required"] is True
 
     # Scoped IWRS lookup invoked ONLY for the 5 qualifying cases (never C-UNREL, C-EXP, or C-NOIB)
     assert len(queried_subjects) == 5

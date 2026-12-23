@@ -24,7 +24,7 @@ These rules decide which safety cases go to the FDA, and when.
 
 ## Look up the treatment
 
-9. Look up treatment only for cases that qualify. If the patient did not get the study drug, the status is `closed_not_study_drug`.
+9. Look up treatment only for cases that qualify. If the patient did not get the study drug, the status is `closed_not_study_drug` and the case needs review.
 
 ## Set the deadline for a case with no earlier submission
 

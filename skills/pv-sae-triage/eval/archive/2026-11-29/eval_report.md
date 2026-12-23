@@ -53,7 +53,7 @@
 
 - Evalset & expectations: `skills/pv-sae-triage/eval/evalset.json`, `skills/pv-sae-triage/eval/expectations.json`
 - Scoring notebook: `skills/pv-sae-triage/eval/score_pv_sae_triage.py`
-- MLflow 3 experiment (`fe-vm-lakebase-praneeth`): `/Users/praneeth.paikray@databricks.com/skill-eval-pv-sae-triage` (runs `baseline`: `74d69dc3f52841d4acd184597ec11338`, `with_skill`: `0ab3a185573448ccb3b53c74875b2bf1`)
+- MLflow 3 experiment (`fe-vm-lakebase-praneeth`): `/Users/<you>/skill-eval-pv-sae-triage` (runs `baseline`: `74d69dc3f52841d4acd184597ec11338`, `with_skill`: `0ab3a185573448ccb3b53c74875b2bf1`)
 - Paired comparison command:
   ```bash
   python3 skills/skill-eval/scripts/compare_runs.py \

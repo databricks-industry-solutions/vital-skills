@@ -165,7 +165,7 @@ def no_brochure(b):
 def placebo(b):
     c, t = b.case("placebo", drug=False), b.when("v2")
     b.report(c, 0, t, b.unlisted(), 4, *b.causes(), flags=b.rng.choice((HOSP, LT)))
-    b.answer(c, "closed_not_study_drug")
+    b.answer(c, "closed_not_study_drug", review=True)
 
 
 def qualifies_later(b):

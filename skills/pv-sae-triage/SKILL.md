@@ -14,7 +14,7 @@ description: >-
   cohort-builder.
 category: Clinical
 summary: Triage clinical trial SAEs under FDA 21 CFR 312.32 (7d/15d SUSAR clocks, selective IWRS unblinding, UC blinding wall).
-version: 0.1.0
+version: 0.2.0
 author: Praneeth Paikray
 license: Databricks License
 ---
@@ -25,7 +25,7 @@ license: Databricks License
 
 Operationalizes **FDA 21 CFR §312.32** expedited IND safety screening and **ICH E9** study-blind preservation on Databricks Unity Catalog. Given normalized E2B safety-report records (Delta tables or JSON dicts), historical Investigator's Brochure Reference Safety Information (RSI), and scoped access to a restricted IWRS randomization table, the skill deterministically reduces out-of-order follow-ups, evaluates all three SUSAR legs per reaction, queries IWRS **only** for qualifying candidates once, computes 7-day and 15-day regulatory deadlines (including conservative pre-submission tightening), appends a SHA-256 hash-chained Part 11 audit trail, and writes SHA-256 checksummed blinded site and unblinded DSMB listings to **separate** Unity Catalog Volumes.
 
-Runs on the **execution model**: Genie Code calls the vetted entrypoints in `scripts/` and reports only `result["summary"]` rather than hand-writing ad-hoc SQL. Hand-written triage SQL reliably drops sponsor OR-causality overrides, misses per-reaction RSI severity escalation, breaks on out-of-order follow-ups, or leaks randomized treatment arms into site-visible views or chat history. **Decision support only**: this skill operationalizes 21 CFR §312.32 screening and blinding controls; final medical causality, comparator/placebo-excipient review, and FDA ESG submission sign-off remain the Sponsor Medical Monitor / QPPV's responsibility.
+Runs on the **execution model**: Genie Code calls the vetted entrypoints in `scripts/` and reports only `result["summary"]` rather than hand-writing ad-hoc SQL. The rules below include company conventions that Genie Code cannot infer from the regulation, such as investigator OR sponsor causality, RSI severity limits per reaction, and which report starts each clock. The scripts apply them the same way every time, with an audit trail. **Decision support only**: this skill operationalizes 21 CFR §312.32 screening and blinding controls; final medical causality, comparator/placebo-excipient review, and FDA ESG submission sign-off remain the Sponsor Medical Monitor / QPPV's responsibility.
 
 ## When to Use
 
@@ -111,7 +111,7 @@ Run `run_pv_triage_from_tables(spark, ...)` (on Databricks) or `run_pv_triage(..
 - Non-qualifying cases (`not (is_serious and is_suspected and is_unexpected)`) produce **zero** IWRS lookups and **zero** IWRS audit entries.
 - Missing historical IB versions fail closed (`pv_status = "manual_review_missing_ib"`, `manual_review_required = True`) instead of defaulting to unexpected and triggering accidental unblinding.
 - Already-unblinded cases reuse persisted PV state; deterministic `IWRS-<sha256>` audit IDs prevent duplicate audit rows on retry.
-- Non-investigational / placebo candidates close for IND screening (`closed_non_investigational`) with a review note prompting Medical Monitor / QPPV verification of active-comparator or placebo-excipient obligations.
+- Non-investigational / placebo candidates close for IND screening (`closed_non_investigational`) with `manual_review_required = True`, because the Medical Monitor / QPPV must verify active-comparator or placebo-excipient obligations.
 - Post-filing causality downgrades **never** erase submitted history — they preserve `submissions` and set `pv_status = "reassessment_review_required"`.
 
 ### Step 4: Verify Regulatory Clocks, Tightening & Exact Revision Tracking
@@ -195,6 +195,7 @@ assert ok_chain, chain_msg
 | `pv_status = "manual_review_missing_ib"` | No approved/historical IB row had `effective_from <= initial_aware_at` | Load the historical IB version into `protocol_rsi_ib` (even if `is_active = FALSE`) and re-run; the engine intentionally halts unblinding rather than guessing unexpected. |
 | `BlindingLeakError: site_output_dir and dsmb_output_dir must be separate` | Both output paths pointed into the same UC Volume or nested directories | Pass separate Volumes: `edc_blinded/site_line_listings` and `pv_unblinded/dsmb_line_listings`. |
 | `pv_status = "reassessment_review_required"` | A follow-up downgraded causality after an IND report was already filed | Expected: filed submission history is preserved rather than erased; escalate to Medical Monitor / QPPV. |
+| `manual_review_required = True` with `closed_non_investigational` | The case qualifies, but the subject did not get the investigational drug | Expected: the Medical Monitor / QPPV checks active-comparator and placebo-excipient obligations before closing the case. |
 | `manual_review_required = True` on a post-submission follow-up | Unseen follow-up arrived without a grade or seriousness increase | Under 21 CFR §312.32(d)(2), QPPV must decide whether new clinical details warrant a follow-up IND submission. |
 | Site coordinator sees zero rows in `v_site_safety_cases` | Missing row in `edc_blinded.site_user_entitlements` or missing `USE CATALOG` | Insert `(user_email, site_id, TRUE)` into `site_user_entitlements` and verify with `SHOW GRANTS`. |
 
@@ -219,7 +220,7 @@ assert ok_chain, chain_msg
 ## References
 
 - [21 CFR §312.32 — IND Safety Reporting](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-D/part-312/subpart-B/section-312.32) — FDA statutory expedited 7-day, 15-day, and follow-up (§312.32(d)(2)) reporting rules.
-- [FDA Final Guidance: Safety Reporting Requirements for INDs and BA/BE Studies](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/safety-reporting-requirements-inds-and-babe-studies) — Sponsor causal assessment, unexpectedness by severity, and comparator/placebo considerations.
+- [FDA Final Guidance, December 2025: Sponsor Responsibilities for Safety Reporting (IND and BA/BE Studies)](https://www.fda.gov/media/150356/download) — Sponsor causal assessment, unexpectedness by severity, clock start, and follow-up reports. Replaces the 2012 guidance.
 - [ICH E9 — Statistical Principles for Clinical Trials](https://database.ich.org/sites/default/files/E9_Guideline.pdf) — §4.1 preservation of blinding and patient-specific selective unblinding.
 - [21 CFR Part 11 — Electronic Records; Electronic Signatures](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11) — Attributable identity (§11.10(e)) and audit trail integrity.
 - [Databricks Unity Catalog — Privileges, Volumes & Dynamic Views](https://docs.databricks.com/en/data-governance/unity-catalog/manage-privileges/privileges.html) — `USE CATALOG`, `USE SCHEMA`, `READ VOLUME`, `WRITE VOLUME`, and `current_user()` row filtering.

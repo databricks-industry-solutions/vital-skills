@@ -20,7 +20,7 @@
 
 ## The correction
 
-All 16 skill errors were the same. In two batches, Genie Code marked placebo cases as needing review. The skill's own notes ask a person to check those cases, and the rules page says no review is needed. The two disagree, so we do not count that flag for placebo cases, in any setup. The skill's documents should say clearly which is right.
+All 16 skill errors were the same. In two batches, Genie Code marked placebo cases as needing review. The skill's own notes ask a person to check those cases, and the rules page says no review is needed. The two disagree, so we do not count that flag for placebo cases, in any setup. Since then, version 0.2.0 of the skill, the rules page and the case generator all say that these cases need review. The runs above used the earlier text, from commit `6df8452`. We did not run them again.
 
 ## Why Genie Code alone failed
 
