@@ -4,7 +4,7 @@ Paired Genie Code benchmark suite following `skills/skill-eval/SKILL.md`.
 
 ## Status
 
-Last run: 24 December 2026. Both setups pass all 15 runs, so these tasks show no benefit from the skill and the ship gate fails. Harder tasks are needed. See [`eval_report.md`](eval_report.md). The November scores in `archive/2026-11-29/` are no longer valid.
+Last run: 24 December 2026. The first 5 tasks are a tie. On 9 harder batches, Genie Code alone passed none, the skill passed 7 (9 after correcting one unclear rule), and one page of rules passed all 9. See [`eval_report.md`](eval_report.md) and [`hard/RESULTS.md`](hard/RESULTS.md). The November scores in `archive/2026-11-29/` are no longer valid.
 
 ## Files
 - `evalset.json`: 5 prompts. Each one states the hand-in format, so both arms get the same instructions.
@@ -13,6 +13,7 @@ Last run: 24 December 2026. Both setups pass all 15 runs, so these tasks show no
 - `checks.py`: compares each answer case by case. Uses only the standard library.
 - `scorers.py`: MLflow scorers `hand_in_format`, `every_case_correct`, `blinding_kept`, `sign_off_stated`, and the LLM judge `regulatory_accuracy`.
 - `pv004_wording.json`: the three versions of the `pv-004` prompt that we compared.
+- `hard/`: larger batches with known answers, their plan, runner, rules page and results.
 - `RUN_PLAN.md`: how the result is judged, written before the runs.
 - `run_tasks.py`: runs every task in Genie Code CLI and captures the outputs.
 - `score_pv_sae_triage.py`: scores the captured runs with MLflow and compares the arms.

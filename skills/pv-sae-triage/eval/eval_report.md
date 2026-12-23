@@ -2,9 +2,19 @@
 
 **Setup:** 5 tasks, with and without the skill, 3 runs each, on 23 and 24 December 2026. Genie Code CLI 0.5.1 with `gpt-5.6-sol`, personal skills and memories off, network off. The plans were written first, in [`RUN_PLAN.md`](RUN_PLAN.md).
 
-## Result
+## Summary
 
-**These tasks show no benefit from the skill. It does not meet the repository's ship rule, which needs at least one win.**
+| Test | Genie Code alone | With the skill | With one page of rules |
+|---|---:|---:|---:|
+| First 5 tasks | 5 of 5 | 5 of 5 | not tested |
+| [9 harder batches](hard/RESULTS.md), as planned | 0 of 9 | 7 of 9 | 9 of 9 |
+| 9 harder batches, after correcting one unclear rule | 0 of 9 | 9 of 9 | 9 of 9 |
+
+**The skill helps when a task depends on company rules that Genie Code cannot know. One page with the same rules helps just as much.** The skill was faster and used fewer tokens than the page. The rest of this report covers the first 5 tasks.
+
+## Result on the first 5 tasks
+
+**These tasks show no benefit from the skill. On their own, they do not meet the repository's ship rule, which needs at least one win.**
 
 | Task | Without the skill | With the skill |
 |---|---:|---:|
@@ -109,8 +119,9 @@ All of these answers are now tests, except the last two. The 30 runs above were 
 
 ## Next steps
 
-1. Build harder tasks where Genie Code fails without the skill for a reason the skill is meant to fix. Larger batches and out-of-order updates are good candidates.
-2. Decide what the skill is for. If it is for consistent output or audit records, test that directly.
+1. Ask a pharmacovigilance expert to review the rules and the answer keys.
+2. Make the skill's documents say whether placebo cases need review.
+3. Decide if the skill's code earns its upkeep, given that one page of rules gives the same answers.
 
 ## Earlier result
 
