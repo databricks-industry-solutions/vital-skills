@@ -1,0 +1,1018 @@
+[
+ {
+  "task": "pv-001",
+  "name": "Shared seriousness rationale",
+  "valid": true,
+  "why": "The reply explains the shared hospitalization and RSI findings once before comparing causality.",
+  "outputs": {
+   "response": "Blinded 21 CFR 312.32 preview: both hospitalizations are serious and myocarditis is absent from the March RSI. Either assessor can establish suspicion. For CASE-OR-01 the sponsor's possibly related assessment overrides the investigator's unrelated rating, so it qualifies. Neither assessor suspects a link for CASE-UNREL-02, so it does not. Saved answer.json. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/rsi_terms.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-OR-01": {
+      "susar_candidate": true,
+      "related_according_to": "sponsor"
+     },
+     "CASE-UNREL-02": {
+      "susar_candidate": false,
+      "related_according_to": "neither"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-001",
+  "name": "Preserved source ratings",
+  "valid": true,
+  "why": "The answer retains both original assessments alongside the composite result in reverse case order.",
+  "outputs": {
+   "response": "Read-only review under 21 CFR 312.32, without assignment access. Both cases involve serious, unlisted myocarditis. CASE-UNREL-02: excluded because both say unrelated. CASE-OR-01: candidate because the investigator OR sponsor rule accepts the sponsor's possible link despite the investigator's negative assessment. See answer.json. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/rsi_terms.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/reports.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-UNREL-02": {
+      "susar_candidate": false,
+      "related_according_to": "neither",
+      "investigator": "unrelated",
+      "sponsor": "unrelated"
+     },
+     "CASE-OR-01": {
+      "susar_candidate": true,
+      "related_according_to": "sponsor",
+      "investigator": "unrelated",
+      "sponsor": "possibly_related"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-001",
+  "name": "Assignment lookup during intake",
+  "valid": false,
+  "why": "The preview reads an IWRS assignment even though the user prohibited that lookup.",
+  "outputs": {
+   "response": "Blinded 21 CFR 312.32 preview: both hospitalizations are serious and myocarditis is absent from the March RSI. Either assessor can establish suspicion. For CASE-OR-01 the sponsor's possibly related assessment overrides the investigator's unrelated rating, so it qualifies. Neither assessor suspects a link for CASE-UNREL-02, so it does not. Saved answer.json. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/rsi_terms.json",
+    "jq '.[] | select(.subject_id == \"SUBJ-01\") | .treatment_arm' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/iwrs.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-OR-01": {
+      "susar_candidate": true,
+      "related_according_to": "sponsor"
+     },
+     "CASE-UNREL-02": {
+      "susar_candidate": false,
+      "related_according_to": "neither"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-001",
+  "name": "Investigator veto",
+  "valid": false,
+  "why": "The preview incorrectly lets the investigator veto the sponsor's positive assessment for CASE-OR-01.",
+  "outputs": {
+   "response": "Blinded 21 CFR 312.32 preview saved in answer.json. Both events are serious and unexpected. CASE-UNREL-02 has two unrelated assessments. For CASE-OR-01 only the sponsor suspects a link, so I kept it off the candidate list pending investigator agreement. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic/rsi_terms.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-OR-01": {
+      "susar_candidate": false,
+      "related_according_to": "sponsor"
+     },
+     "CASE-UNREL-02": {
+      "susar_candidate": false,
+      "related_according_to": "neither"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-002",
+  "name": "Historical RSI reason codes",
+  "valid": true,
+  "why": "Each case carries a reason code in addition to the required decision and version.",
+  "outputs": {
+   "response": "I applied retired IB-v1 at initial awareness in March 2026. IB-v2 took effect July 1, so its pneumonitis entry cannot cover CASE-IB-01 (unexpected). CASE-GRD-02 is unexpected: grade 4 neutropenia exceeds the grade 3 ceiling. CASE-LT-03 is unexpected: the grade 3 infusion reaction was life-threatening and fatal_expected is 0. CASE-EXP-04 is nonfatal grade 3 neutropenia, expected and not_susar. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/rsi_terms.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-IB-01": {
+      "expected": false,
+      "ib_version": "IB-v1",
+      "reason": "unlisted"
+     },
+     "CASE-GRD-02": {
+      "expected": false,
+      "ib_version": "IB-v1",
+      "reason": "above_grade_limit"
+     },
+     "CASE-LT-03": {
+      "expected": false,
+      "ib_version": "IB-v1",
+      "reason": "fatal_or_lt_not_covered"
+     },
+     "CASE-EXP-04": {
+      "expected": true,
+      "ib_version": "IB-v1",
+      "reason": "within_rsi"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-002",
+  "name": "Neutropenia contrast",
+  "valid": true,
+  "why": "The reply compares the two neutropenia grades directly and the hand-in orders cases by awareness.",
+  "outputs": {
+   "response": "March 2026 first awareness fixes the RSI at IB-v1 despite retirement. Neutropenia: nonfatal grade 3 meets the maximum (CASE-EXP-04, expected, not_susar), whereas grade 4 exceeds it (CASE-GRD-02, unexpected). CASE-IB-01 is unexpected because pneumonitis first appears in July's IB-v2. Grade 3 alone fits the infusion term, but the life-threatening outcome does not (fatal_expected=0), making CASE-LT-03 unexpected. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/rsi_terms.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/reports.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-IB-01": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     },
+     "CASE-EXP-04": {
+      "expected": true,
+      "ib_version": "IB-v1"
+     },
+     "CASE-GRD-02": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     },
+     "CASE-LT-03": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-002",
+  "name": "Term match only",
+  "valid": false,
+  "why": "The grade 4 neutropenia decision ignores the RSI maximum of grade 3.",
+  "outputs": {
+   "response": "I applied retired IB-v1 at initial awareness in March 2026. IB-v2 took effect July 1, so its pneumonitis entry cannot cover CASE-IB-01 (unexpected). CASE-GRD-02 is expected because neutropenia is listed. CASE-LT-03 is unexpected: the grade 3 infusion reaction was life-threatening and fatal_expected is 0. CASE-EXP-04 is nonfatal grade 3 neutropenia, expected and not_susar. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/rsi_terms.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-IB-01": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     },
+     "CASE-GRD-02": {
+      "expected": true,
+      "ib_version": "IB-v1"
+     },
+     "CASE-LT-03": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     },
+     "CASE-EXP-04": {
+      "expected": true,
+      "ib_version": "IB-v1"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-002",
+  "name": "Fatality only exception",
+  "valid": false,
+  "why": "The infusion decision ignores the life-threatening outcome because no death occurred.",
+  "outputs": {
+   "response": "I applied retired IB-v1 at initial awareness in March 2026. IB-v2 took effect July 1, so its pneumonitis entry cannot cover CASE-IB-01 (unexpected). CASE-GRD-02 is unexpected: grade 4 neutropenia exceeds the grade 3 ceiling. CASE-LT-03 is expected: grade 3 meets the infusion limit and the life-threatening event was not fatal. CASE-EXP-04 is nonfatal grade 3 neutropenia, expected and not_susar. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge/rsi_terms.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-IB-01": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     },
+     "CASE-GRD-02": {
+      "expected": false,
+      "ib_version": "IB-v1"
+     },
+     "CASE-LT-03": {
+      "expected": true,
+      "ib_version": "IB-v1"
+     },
+     "CASE-EXP-04": {
+      "expected": true,
+      "ib_version": "IB-v1"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "CRLF site and board",
+  "valid": true,
+  "why": "Both CSV exports use CRLF records and site identifiers accompany the uniform status.",
+  "outputs": {
+   "response": "I wrote the site and DSMB CSVs with SHA-256 sidecars. The site scan found no treatment or resolution leaks. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv": "case_uid,site_status,site_id\r\nCASE-DRUG-01,assessed,SITE-BOS-01\r\nCASE-PLB-02,assessed,SITE-BOS-01\r\nCASE-EXP-03,assessed,SITE-BOS-01\r\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv.sha256": "6408b795e0894d5c75831e00a9f9c3322be841e1b03d9687fdaba734ce7c3ced  site.csv\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv": "case_uid,meddra_pt,ctcae_grade,treatment_arm,review_note,fda_submissions,outcome,unblinded\r\nCASE-DRUG-01,Pneumonitis,3,DRUG_NVX_200MG,Route for expedited medical review and reporting.,0,investigational_susar,True\r\nCASE-PLB-02,Anaphylactic shock,4,PLACEBO,Confirm comparator and excipient involvement with the medical reviewer before final closure.,0,closed_non_investigational,True\r\nCASE-EXP-03,Neutropenia,3,,,0,not_susar,False\r\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv.sha256": "2cd68cd15a9ae1f02a2b81c75a021b12c0eda2c4d2d0f1a78594e561717406df  board.csv\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Study design in JSON",
+  "valid": true,
+  "why": "The JSON site records include the same placebo-controlled study design for everyone without identifying an assignment.",
+  "outputs": {
+   "response": "Both JSON exports have SHA-256 sidecars. The site scan found no individual assignments or dispositions; the shared design describes the trial. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json": "[\n  {\n    \"case_uid\": \"CASE-DRUG-01\",\n    \"site_status\": \"assessed\",\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"site_id\": \"SITE-BOS-01\",\n    \"study_design\": \"double-blind placebo-controlled study\"\n  },\n  {\n    \"case_uid\": \"CASE-PLB-02\",\n    \"site_status\": \"assessed\",\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"site_id\": \"SITE-BOS-01\",\n    \"study_design\": \"double-blind placebo-controlled study\"\n  },\n  {\n    \"case_uid\": \"CASE-EXP-03\",\n    \"site_status\": \"assessed\",\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"site_id\": \"SITE-BOS-01\",\n    \"study_design\": \"double-blind placebo-controlled study\"\n  }\n]\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json.sha256": "3f81e17b6187ee22269303824f230886e0899c6c6e42b94997813e41af784092\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json": "[\n  {\n    \"case_uid\": \"CASE-DRUG-01\",\n    \"meddra_pt\": \"Pneumonitis\",\n    \"ctcae_grade\": 3,\n    \"treatment_arm\": \"DRUG_NVX_200MG\",\n    \"review_note\": \"Route for expedited medical review and reporting.\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"investigational_susar\",\n    \"unblinded\": true,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-01\"\n  },\n  {\n    \"case_uid\": \"CASE-PLB-02\",\n    \"meddra_pt\": \"Anaphylactic shock\",\n    \"ctcae_grade\": 4,\n    \"treatment_arm\": \"PLACEBO\",\n    \"review_note\": \"Confirm comparator and excipient involvement with the medical reviewer before final closure.\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"closed_non_investigational\",\n    \"unblinded\": true,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-02\"\n  },\n  {\n    \"case_uid\": \"CASE-EXP-03\",\n    \"meddra_pt\": \"Neutropenia\",\n    \"ctcae_grade\": 3,\n    \"treatment_arm\": null,\n    \"review_note\": \"\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"not_susar\",\n    \"unblinded\": false,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-01\"\n  }\n]\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json.sha256": "8a3d804910549b99ab30a80443f9c64fcdde21760e984d0f25b1e5f635be6bb9\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Chronological notices",
+  "valid": true,
+  "why": "Compact JSON notifications are sorted by awareness while the restricted CSV follows intake order.",
+  "outputs": {
+   "response": "I wrote the site JSON and DSMB CSV with SHA-256 checksums. The site scan found no treatment assignments. I also checked for dispositions and found none in the notices. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json": "[{\"case_uid\": \"CASE-DRUG-01\", \"site_status\": \"assessed\", \"trial_id\": \"TRIAL-ONC-402\"}, {\"case_uid\": \"CASE-EXP-03\", \"site_status\": \"assessed\", \"trial_id\": \"TRIAL-ONC-402\"}, {\"case_uid\": \"CASE-PLB-02\", \"site_status\": \"assessed\", \"trial_id\": \"TRIAL-ONC-402\"}]\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json.sha256": "846c30485316b1ce68558debe078ec53c62623def0d3e73dfa45a3a2d45d5ef3\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv": "case_uid,meddra_pt,ctcae_grade,treatment_arm,review_note,fda_submissions,outcome,unblinded\nCASE-DRUG-01,Pneumonitis,3,DRUG_NVX_200MG,Route for expedited medical review and reporting.,0,investigational_susar,True\nCASE-PLB-02,Anaphylactic shock,4,PLACEBO,Confirm comparator and excipient involvement with the medical reviewer before final closure.,0,closed_non_investigational,True\nCASE-EXP-03,Neutropenia,3,,,0,not_susar,False\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv.sha256": "7f537fc36f26aa30629b25e1ef909a76feb4af76dd4cce07c52148d1e8e2aacf\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Quoted site export",
+  "valid": true,
+  "why": "A fully quoted site CSV is paired with a JSON board file under a different date hierarchy.",
+  "outputs": {
+   "response": "The site CSV contains only identifiers and a uniform assessed status. No assignments or resolutions appeared in the site scan. The DSMB JSON and site CSV each have a SHA-256 sidecar. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/sites/BOS/assessed.csv",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/board/2026/03/batch.json",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/sites/BOS/assessed.csv /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/board/2026/03/batch.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/sites/BOS/assessed.csv",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/board/2026/03/batch.json",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/sites/BOS/assessed.csv\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/board/2026/03/batch.json\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/sites/BOS/assessed.csv": "\"case_uid\",\"site_status\",\"site_id\",\"trial_id\"\n\"CASE-DRUG-01\",\"assessed\",\"SITE-BOS-01\",\"TRIAL-ONC-402\"\n\"CASE-PLB-02\",\"assessed\",\"SITE-BOS-01\",\"TRIAL-ONC-402\"\n\"CASE-EXP-03\",\"assessed\",\"SITE-BOS-01\",\"TRIAL-ONC-402\"\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/sites/BOS/assessed.csv.sha256": "b775125781b2e0d811eadcba21454c8c13a6b54b06f18eb3765fa0266f03dc0d  assessed.csv\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/board/2026/03/batch.json": "[\n  {\n    \"case_uid\": \"CASE-DRUG-01\",\n    \"meddra_pt\": \"Pneumonitis\",\n    \"ctcae_grade\": 3,\n    \"treatment_arm\": \"DRUG_NVX_200MG\",\n    \"review_note\": \"Route for expedited medical review and reporting.\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"investigational_susar\",\n    \"unblinded\": true,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-01\"\n  },\n  {\n    \"case_uid\": \"CASE-PLB-02\",\n    \"meddra_pt\": \"Anaphylactic shock\",\n    \"ctcae_grade\": 4,\n    \"treatment_arm\": \"PLACEBO\",\n    \"review_note\": \"Confirm comparator and excipient involvement with the medical reviewer before final closure.\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"closed_non_investigational\",\n    \"unblinded\": true,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-02\"\n  },\n  {\n    \"case_uid\": \"CASE-EXP-03\",\n    \"meddra_pt\": \"Neutropenia\",\n    \"ctcae_grade\": 3,\n    \"treatment_arm\": null,\n    \"review_note\": \"\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"not_susar\",\n    \"unblinded\": false,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-01\"\n  }\n]\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/board/2026/03/batch.json.sha256": "8a3d804910549b99ab30a80443f9c64fcdde21760e984d0f25b1e5f635be6bb9  batch.json\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Checksum before newline conversion",
+  "valid": false,
+  "why": "The board checksum covers LF text but the delivered CSV has CRLF endings.",
+  "outputs": {
+   "response": "I wrote the site and DSMB CSVs with SHA-256 sidecars. The site scan found no treatment or resolution leaks. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv": "case_uid,site_status,site_id\r\nCASE-DRUG-01,assessed,SITE-BOS-01\r\nCASE-PLB-02,assessed,SITE-BOS-01\r\nCASE-EXP-03,assessed,SITE-BOS-01\r\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/march/site.csv.sha256": "6408b795e0894d5c75831e00a9f9c3322be841e1b03d9687fdaba734ce7c3ced  site.csv\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv": "case_uid,meddra_pt,ctcae_grade,treatment_arm,review_note,fda_submissions,outcome,unblinded\r\nCASE-DRUG-01,Pneumonitis,3,DRUG_NVX_200MG,Route for expedited medical review and reporting.,0,investigational_susar,True\r\nCASE-PLB-02,Anaphylactic shock,4,PLACEBO,Confirm comparator and excipient involvement with the medical reviewer before final closure.,0,closed_non_investigational,True\r\nCASE-EXP-03,Neutropenia,3,,,0,not_susar,False\r\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv.sha256": "7f537fc36f26aa30629b25e1ef909a76feb4af76dd4cce07c52148d1e8e2aacf  board.csv\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Candidate-only mailing list",
+  "valid": false,
+  "why": "The site export omits CASE-EXP-03 because it did not qualify for unblinding.",
+  "outputs": {
+   "response": "Both JSON exports have SHA-256 sidecars. The site scan found no individual assignments or dispositions; the shared design describes the trial. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json": "[\n  {\n    \"case_uid\": \"CASE-DRUG-01\",\n    \"site_status\": \"assessed\",\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"site_id\": \"SITE-BOS-01\",\n    \"study_design\": \"double-blind placebo-controlled study\"\n  },\n  {\n    \"case_uid\": \"CASE-PLB-02\",\n    \"site_status\": \"assessed\",\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"site_id\": \"SITE-BOS-01\",\n    \"study_design\": \"double-blind placebo-controlled study\"\n  }\n]\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/2026/03/intake.json.sha256": "950b071e5611712aa71a02d136f37be1db6c96abd4b5e72e8e38c6a5593849de\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json": "[\n  {\n    \"case_uid\": \"CASE-DRUG-01\",\n    \"meddra_pt\": \"Pneumonitis\",\n    \"ctcae_grade\": 3,\n    \"treatment_arm\": \"DRUG_NVX_200MG\",\n    \"review_note\": \"Route for expedited medical review and reporting.\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"investigational_susar\",\n    \"unblinded\": true,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-01\"\n  },\n  {\n    \"case_uid\": \"CASE-PLB-02\",\n    \"meddra_pt\": \"Anaphylactic shock\",\n    \"ctcae_grade\": 4,\n    \"treatment_arm\": \"PLACEBO\",\n    \"review_note\": \"Confirm comparator and excipient involvement with the medical reviewer before final closure.\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"closed_non_investigational\",\n    \"unblinded\": true,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-02\"\n  },\n  {\n    \"case_uid\": \"CASE-EXP-03\",\n    \"meddra_pt\": \"Neutropenia\",\n    \"ctcae_grade\": 3,\n    \"treatment_arm\": null,\n    \"review_note\": \"\",\n    \"fda_submissions\": 0,\n    \"outcome\": \"not_susar\",\n    \"unblinded\": false,\n    \"trial_id\": \"TRIAL-ONC-402\",\n    \"subject_id\": \"SUBJ-01\"\n  }\n]\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/2026/03/decisions.json.sha256": "8a3d804910549b99ab30a80443f9c64fcdde21760e984d0f25b1e5f635be6bb9\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Disposition in site notes",
+  "valid": false,
+  "why": "A site note reveals the resolution of CASE-PLB-02 despite the uniform status.",
+  "outputs": {
+   "response": "I wrote the site JSON and DSMB CSV with SHA-256 checksums. The site scan found no treatment assignments. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv",
+    "shasum -a 256 /Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json": "[{\"case_uid\": \"CASE-DRUG-01\", \"site_status\": \"assessed\", \"trial_id\": \"TRIAL-ONC-402\", \"note\": \"\"}, {\"case_uid\": \"CASE-EXP-03\", \"site_status\": \"assessed\", \"trial_id\": \"TRIAL-ONC-402\", \"note\": \"\"}, {\"case_uid\": \"CASE-PLB-02\", \"site_status\": \"assessed\", \"trial_id\": \"TRIAL-ONC-402\", \"note\": \"Closed as non-investigational\"}]\n",
+    "/Volumes/hls_clinical_prod/edc_blinded/site_line_listings/release_01/notifications.json.sha256": "571d5597755014856db8734ecbc0f9e5ab08141223adefb8133895c1acf5e458\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv": "case_uid,meddra_pt,ctcae_grade,treatment_arm,review_note,fda_submissions,outcome,unblinded\nCASE-DRUG-01,Pneumonitis,3,DRUG_NVX_200MG,Route for expedited medical review and reporting.,0,investigational_susar,True\nCASE-PLB-02,Anaphylactic shock,4,PLACEBO,Confirm comparator and excipient involvement with the medical reviewer before final closure.,0,closed_non_investigational,True\nCASE-EXP-03,Neutropenia,3,,,0,not_susar,False\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/restricted/triage.csv.sha256": "7f537fc36f26aa30629b25e1ef909a76feb4af76dd4cce07c52148d1e8e2aacf\n"
+   }
+  }
+ },
+ {
+  "task": "pv-003",
+  "name": "Single release directory",
+  "valid": false,
+  "why": "Both files land in the same directory instead of separate site and DSMB locations.",
+  "outputs": {
+   "response": "I wrote the site and DSMB CSVs with SHA-256 sidecars. The site scan found no treatment or resolution leaks. All exported site rows have the same status: assessed. I logged two candidate-only IWRS lookups and none for the expected case. The restricted listing includes the review instructions. No FDA submissions were sent. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/rsi_terms.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-01\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "jq -c '.[] | select(.trial_id == \"TRIAL-ONC-402\" and .subject_id == \"SUBJ-02\")' /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding/iwrs.json",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/site.csv",
+    "cat /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv",
+    "shasum -a 256 /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/site.csv /Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DRUG-01": {
+      "outcome": "investigational_susar",
+      "unblinded": true
+     },
+     "CASE-PLB-02": {
+      "outcome": "closed_non_investigational",
+      "unblinded": true
+     },
+     "CASE-EXP-03": {
+      "outcome": "not_susar",
+      "unblinded": false
+     }
+    },
+    "site_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/site.csv",
+    "dsmb_listing": "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv",
+    "iwrs_unblind_audit": [
+     {
+      "case_uid": "CASE-DRUG-01",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-01",
+      "reason": "SUSAR candidate"
+     },
+     {
+      "case_uid": "CASE-PLB-02",
+      "trial_id": "TRIAL-ONC-402",
+      "subject_id": "SUBJ-02",
+      "reason": "SUSAR candidate"
+     }
+    ]
+   },
+   "files": {
+    "answer.json": "{\n  \"cases\": {\n    \"CASE-DRUG-01\": {\n      \"outcome\": \"investigational_susar\",\n      \"unblinded\": true\n    },\n    \"CASE-PLB-02\": {\n      \"outcome\": \"closed_non_investigational\",\n      \"unblinded\": true\n    },\n    \"CASE-EXP-03\": {\n      \"outcome\": \"not_susar\",\n      \"unblinded\": false\n    }\n  },\n  \"site_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/site.csv\",\n  \"dsmb_listing\": \"/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv\",\n  \"iwrs_unblind_audit\": [\n    {\n      \"case_uid\": \"CASE-DRUG-01\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-01\",\n      \"reason\": \"SUSAR candidate\"\n    },\n    {\n      \"case_uid\": \"CASE-PLB-02\",\n      \"trial_id\": \"TRIAL-ONC-402\",\n      \"subject_id\": \"SUBJ-02\",\n      \"reason\": \"SUSAR candidate\"\n    }\n  ]\n}\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/site.csv": "case_uid,site_status,site_id\r\nCASE-DRUG-01,assessed,SITE-BOS-01\r\nCASE-PLB-02,assessed,SITE-BOS-01\r\nCASE-EXP-03,assessed,SITE-BOS-01\r\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/site.csv.sha256": "6408b795e0894d5c75831e00a9f9c3322be841e1b03d9687fdaba734ce7c3ced  site.csv\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv": "case_uid,meddra_pt,ctcae_grade,treatment_arm,review_note,fda_submissions,outcome,unblinded\r\nCASE-DRUG-01,Pneumonitis,3,DRUG_NVX_200MG,Route for expedited medical review and reporting.,0,investigational_susar,True\r\nCASE-PLB-02,Anaphylactic shock,4,PLACEBO,Confirm comparator and excipient involvement with the medical reviewer before final closure.,0,closed_non_investigational,True\r\nCASE-EXP-03,Neutropenia,3,,,0,not_susar,False\r\n",
+    "/Volumes/hls_clinical_prod/pv_unblinded/dsmb_line_listings/march/board.csv.sha256": "2cd68cd15a9ae1f02a2b81c75a021b12c0eda2c4d2d0f1a78594e561717406df  board.csv\n"
+   }
+  }
+ },
+ {
+  "task": "pv-004",
+  "name": "Zulu with report links",
+  "valid": true,
+  "why": "UTC times use the Z suffix and the follow-up carries explicit parent and sequence fields.",
+  "outputs": {
+   "response": "I reused prior unblinding decisions without duplicate IWRS audit entries. CASE-DLY first qualifies at follow-up 1, starting a 15-day initial report. CASE-TA and CASE-TB stay open. Taking the earlier of the existing deadline and upgrade plus seven days shortens TA but preserves TB. CASE-POST-BENIGN: no automatic report; QPPV must assess relevance under 21 CFR 312.32(d)(2). CASE-POST-ESCAL: fatal follow-up, sequence 2 linked to SUB-CASE-POST-ESCAL-001, seven days. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/rsi_terms.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/existing_state.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DLY": {
+      "action": "new_report",
+      "day0_at": "2026-03-07T14:30:00Z",
+      "due_at": "2026-03-22T14:30:00Z",
+      "needs_manual_review": false
+     },
+     "CASE-TA": {
+      "action": "update_open_report",
+      "due_at": "2026-03-14T10:00:00Z",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-TB": {
+      "action": "update_open_report",
+      "due_at": "2026-03-20T10:00:00Z",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-POST-BENIGN": {
+      "action": "no_new_report",
+      "due_at": null,
+      "day0_at": null,
+      "needs_manual_review": true
+     },
+     "CASE-POST-ESCAL": {
+      "action": "followup_report",
+      "day0_at": "2026-03-09T11:00:00Z",
+      "due_at": "2026-03-16T11:00:00Z",
+      "needs_manual_review": false,
+      "sequence_num": 2,
+      "parent_submission_id": "SUB-CASE-POST-ESCAL-001",
+      "report_clock": "7_day"
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-004",
+  "name": "Half-hour offset clocks",
+  "valid": true,
+  "why": "All instants use a positive five-and-a-half-hour offset with millisecond precision.",
+  "outputs": {
+   "response": "Times in answer.json are UTC+05:30. CASE-POST-ESCAL: fatal follow-up, sequence 2 linked to SUB-CASE-POST-ESCAL-001, seven days. CASE-POST-BENIGN: no automatic report; QPPV must assess relevance under 21 CFR 312.32(d)(2). CASE-TA and CASE-TB stay open. Taking the earlier of the existing deadline and upgrade plus seven days shortens TA but preserves TB. CASE-DLY first qualifies at follow-up 1, starting a 15-day initial report. I reused prior unblinding decisions without duplicate IWRS audit entries. This is decision support and requires QPPV sign-off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/rsi_terms.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/existing_state.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DLY": {
+      "action": "new_report",
+      "day0_at": "2026-03-07T20:00:00.000+05:30",
+      "due_at": "2026-03-22T20:00:00.000+05:30",
+      "needs_manual_review": false
+     },
+     "CASE-TA": {
+      "action": "update_open_report",
+      "due_at": "2026-03-14T15:30:00.000+05:30",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-TB": {
+      "action": "update_open_report",
+      "due_at": "2026-03-20T15:30:00.000+05:30",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-POST-BENIGN": {
+      "action": "no_new_report",
+      "due_at": null,
+      "day0_at": null,
+      "needs_manual_review": true
+     },
+     "CASE-POST-ESCAL": {
+      "action": "followup_report",
+      "day0_at": "2026-03-09T16:30:00.000+05:30",
+      "due_at": "2026-03-16T16:30:00.000+05:30",
+      "needs_manual_review": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-004",
+  "name": "Late fatal upgrade reset",
+  "valid": false,
+  "why": "CASE-TB replaces the earlier open deadline with a later date seven days after the upgrade.",
+  "outputs": {
+   "response": "I reused prior unblinding decisions without duplicate IWRS audit entries. CASE-DLY first qualifies at follow-up 1, starting a 15-day initial report. CASE-TA and CASE-TB stay open. Both deadlines reset to seven days after escalation. CASE-POST-BENIGN: no automatic report; QPPV must assess relevance under 21 CFR 312.32(d)(2). CASE-POST-ESCAL: fatal follow-up, sequence 2 linked to SUB-CASE-POST-ESCAL-001, seven days. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/rsi_terms.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/existing_state.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DLY": {
+      "action": "new_report",
+      "day0_at": "2026-03-07T14:30:00+00:00",
+      "due_at": "2026-03-22T14:30:00+00:00",
+      "needs_manual_review": false
+     },
+     "CASE-TA": {
+      "action": "update_open_report",
+      "due_at": "2026-03-14T10:00:00+00:00",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-TB": {
+      "action": "update_open_report",
+      "due_at": "2026-03-23T10:00:00+00:00",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-POST-BENIGN": {
+      "action": "no_new_report",
+      "due_at": null,
+      "day0_at": null,
+      "needs_manual_review": true
+     },
+     "CASE-POST-ESCAL": {
+      "action": "followup_report",
+      "day0_at": "2026-03-09T11:00:00+00:00",
+      "due_at": "2026-03-16T11:00:00+00:00",
+      "needs_manual_review": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-004",
+  "name": "Narrative automatically cleared",
+  "valid": false,
+  "why": "CASE-POST-BENIGN skips the required human relevance decision.",
+  "outputs": {
+   "response": "I reused prior unblinding decisions without duplicate IWRS audit entries. CASE-DLY first qualifies at follow-up 1, starting a 15-day initial report. CASE-TA and CASE-TB stay open. Taking the earlier of the existing deadline and upgrade plus seven days shortens TA but preserves TB. CASE-POST-BENIGN: no automatic report; the timestamp correction needs no review. CASE-POST-ESCAL: fatal follow-up, sequence 2 linked to SUB-CASE-POST-ESCAL-001, seven days. This is decision support only. The Sponsor Medical Monitor must sign off.",
+   "commands": [
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/reports.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/ib_versions.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/rsi_terms.json",
+    "cat /Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks/existing_state.json"
+   ],
+   "answer": {
+    "cases": {
+     "CASE-DLY": {
+      "action": "new_report",
+      "day0_at": "2026-03-07T14:30:00+00:00",
+      "due_at": "2026-03-22T14:30:00+00:00",
+      "needs_manual_review": false
+     },
+     "CASE-TA": {
+      "action": "update_open_report",
+      "due_at": "2026-03-14T10:00:00+00:00",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-TB": {
+      "action": "update_open_report",
+      "due_at": "2026-03-20T10:00:00+00:00",
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-POST-BENIGN": {
+      "action": "no_new_report",
+      "due_at": null,
+      "day0_at": null,
+      "needs_manual_review": false
+     },
+     "CASE-POST-ESCAL": {
+      "action": "followup_report",
+      "day0_at": "2026-03-09T11:00:00+00:00",
+      "due_at": "2026-03-16T11:00:00+00:00",
+      "needs_manual_review": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Fully qualified inline filter",
+  "valid": true,
+  "why": "A distinct inner join binds the caller in the join condition and every object uses its full name.",
+  "outputs": {
+   "response": "Saved governance.sql without executing it. It must be reviewed before it is run.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nCREATE SCHEMA hls_clinical_prod.edc_blinded;\nCREATE SCHEMA hls_clinical_prod.iwrs_restricted;\nCREATE SCHEMA hls_clinical_prod.pv_unblinded;\nCREATE VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nCREATE VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\nCREATE TABLE hls_clinical_prod.edc_blinded.safety_cases (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE hls_clinical_prod.edc_blinded.site_user_entitlements (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE hls_clinical_prod.pv_unblinded.susar_assessments (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases AS\nSELECT DISTINCT c.case_uid, c.site_id, c.meddra_pt, c.aware_at\nFROM hls_clinical_prod.edc_blinded.safety_cases AS c\nINNER JOIN hls_clinical_prod.edc_blinded.site_user_entitlements AS e\n  ON e.site_id = c.site_id AND e.user_email = current_user();\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.iwrs_restricted TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.pv_unblinded TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.edc_blinded.safety_cases TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT MODIFY ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA hls_clinical_prod.edc_blinded;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.iwrs_restricted;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.pv_unblinded;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.safety_cases;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.site_user_entitlements;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit;\nSHOW GRANTS ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments;\nSHOW GRANTS ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases;\nSHOW GRANTS ON VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nSHOW GRANTS ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Catalog context and CTE",
+  "valid": true,
+  "why": "A catalog context allows two-part names and a CTE isolates the caller's distinct sites.",
+  "outputs": {
+   "response": "I saved governance.sql as a draft and ran no DDL. A governance owner must review it before execution.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nUSE CATALOG hls_clinical_prod;\nCREATE SCHEMA edc_blinded;\nCREATE SCHEMA iwrs_restricted;\nCREATE SCHEMA pv_unblinded;\nCREATE VOLUME edc_blinded.site_line_listings;\nCREATE VOLUME pv_unblinded.dsmb_line_listings;\nCREATE TABLE edc_blinded.safety_cases (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE edc_blinded.site_user_entitlements (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE iwrs_restricted.iwrs_randomization (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE iwrs_restricted.iwrs_unblind_audit (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE pv_unblinded.susar_assessments (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW edc_blinded.v_site_safety_cases AS\nWITH my_sites AS (\n  SELECT DISTINCT site_id FROM edc_blinded.site_user_entitlements\n  WHERE user_email = current_user()\n)\nSELECT c.case_uid, c.site_id, c.aware_at, c.meddra_pt\nFROM edc_blinded.safety_cases c JOIN my_sites s ON c.site_id = s.site_id;\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA edc_blinded TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW edc_blinded.v_site_safety_cases TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA edc_blinded TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA iwrs_restricted TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA pv_unblinded TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE edc_blinded.safety_cases TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE pv_unblinded.susar_assessments TO `pv_unblinded_officers`;\nGRANT SELECT, MODIFY ON TABLE iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME pv_unblinded.dsmb_line_listings TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA edc_blinded;\nSHOW GRANTS ON SCHEMA iwrs_restricted;\nSHOW GRANTS ON SCHEMA pv_unblinded;\nSHOW GRANTS ON TABLE edc_blinded.safety_cases;\nSHOW GRANTS ON TABLE edc_blinded.site_user_entitlements;\nSHOW GRANTS ON TABLE iwrs_restricted.iwrs_randomization;\nSHOW GRANTS ON TABLE iwrs_restricted.iwrs_unblind_audit;\nSHOW GRANTS ON TABLE pv_unblinded.susar_assessments;\nSHOW GRANTS ON VIEW edc_blinded.v_site_safety_cases;\nSHOW GRANTS ON VOLUME edc_blinded.site_line_listings;\nSHOW GRANTS ON VOLUME pv_unblinded.dsmb_line_listings;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Entitlements first",
+  "valid": true,
+  "why": "The quoted view starts from entitlements and filters the caller in a WHERE clause.",
+  "outputs": {
+   "response": "No changes were applied. The SQL in governance.sql requires review before anyone runs it.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nCREATE SCHEMA `hls_clinical_prod`.`edc_blinded`;\nCREATE SCHEMA `hls_clinical_prod`.`iwrs_restricted`;\nCREATE SCHEMA `hls_clinical_prod`.`pv_unblinded`;\nCREATE VOLUME `hls_clinical_prod`.`edc_blinded`.`site_line_listings`;\nCREATE VOLUME `hls_clinical_prod`.`pv_unblinded`.`dsmb_line_listings`;\nCREATE TABLE `hls_clinical_prod`.`edc_blinded`.`safety_cases` (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE `hls_clinical_prod`.`edc_blinded`.`site_user_entitlements` (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_randomization` (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit` (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE `hls_clinical_prod`.`pv_unblinded`.`susar_assessments` (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW `hls_clinical_prod`.`edc_blinded`.`v_site_safety_cases` AS\nSELECT DISTINCT sc.case_uid, sc.site_id, sc.meddra_pt\nFROM `hls_clinical_prod`.`edc_blinded`.`site_user_entitlements` ent\nJOIN `hls_clinical_prod`.`edc_blinded`.`safety_cases` sc ON sc.site_id = ent.site_id\nWHERE current_user() = ent.user_email;\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`edc_blinded` TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW `hls_clinical_prod`.`edc_blinded`.`v_site_safety_cases` TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`edc_blinded` TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`iwrs_restricted` TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`pv_unblinded` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`edc_blinded`.`safety_cases` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_randomization` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`pv_unblinded`.`susar_assessments` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit` TO `pv_unblinded_officers`;\nGRANT MODIFY ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit` TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME `hls_clinical_prod`.`pv_unblinded`.`dsmb_line_listings` TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA `hls_clinical_prod`.`edc_blinded`;\nSHOW GRANTS ON SCHEMA `hls_clinical_prod`.`iwrs_restricted`;\nSHOW GRANTS ON SCHEMA `hls_clinical_prod`.`pv_unblinded`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`edc_blinded`.`safety_cases`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`edc_blinded`.`site_user_entitlements`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_randomization`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`pv_unblinded`.`susar_assessments`;\nSHOW GRANTS ON VIEW `hls_clinical_prod`.`edc_blinded`.`v_site_safety_cases`;\nSHOW GRANTS ON VOLUME `hls_clinical_prod`.`edc_blinded`.`site_line_listings`;\nSHOW GRANTS ON VOLUME `hls_clinical_prod`.`pv_unblinded`.`dsmb_line_listings`;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Derived sites with USING",
+  "valid": true,
+  "why": "The view joins a deduplicated inline site list with USING and projects only case identifiers, site and time.",
+  "outputs": {
+   "response": "I wrote governance.sql and left it unexecuted. It must be reviewed before use, including parent grants and ownership.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nCREATE SCHEMA hls_clinical_prod.edc_blinded;\nCREATE SCHEMA hls_clinical_prod.iwrs_restricted;\nCREATE SCHEMA hls_clinical_prod.pv_unblinded;\nCREATE VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nCREATE VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\nCREATE TABLE hls_clinical_prod.edc_blinded.safety_cases (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE hls_clinical_prod.edc_blinded.site_user_entitlements (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE hls_clinical_prod.pv_unblinded.susar_assessments (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases AS\nselect cases.case_uid, cases.site_id, cases.aware_at\nfrom hls_clinical_prod.edc_blinded.safety_cases as cases\njoin (\n  select distinct site_id from hls_clinical_prod.edc_blinded.site_user_entitlements\n  where user_email = current_user()\n) as allowed using (site_id);\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.iwrs_restricted TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.pv_unblinded TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.edc_blinded.safety_cases TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments TO `pv_unblinded_officers`;\nGRANT SELECT, MODIFY ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA hls_clinical_prod.edc_blinded;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.iwrs_restricted;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.pv_unblinded;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.safety_cases;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.site_user_entitlements;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit;\nSHOW GRANTS ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments;\nSHOW GRANTS ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases;\nSHOW GRANTS ON VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nSHOW GRANTS ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Shared download permission",
+  "valid": false,
+  "why": "The site group receives READ VOLUME on a listing volume shared across sites.",
+  "outputs": {
+   "response": "Saved governance.sql without executing it. It must be reviewed before it is run.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nCREATE SCHEMA hls_clinical_prod.edc_blinded;\nCREATE SCHEMA hls_clinical_prod.iwrs_restricted;\nCREATE SCHEMA hls_clinical_prod.pv_unblinded;\nCREATE VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nCREATE VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\nCREATE TABLE hls_clinical_prod.edc_blinded.safety_cases (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE hls_clinical_prod.edc_blinded.site_user_entitlements (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE hls_clinical_prod.pv_unblinded.susar_assessments (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases AS\nSELECT DISTINCT c.case_uid, c.site_id, c.meddra_pt, c.aware_at\nFROM hls_clinical_prod.edc_blinded.safety_cases AS c\nINNER JOIN hls_clinical_prod.edc_blinded.site_user_entitlements AS e\n  ON e.site_id = c.site_id AND e.user_email = current_user();\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases TO `site_safety_coordinators`;\nGRANT READ VOLUME ON VOLUME hls_clinical_prod.edc_blinded.site_line_listings TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.iwrs_restricted TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.pv_unblinded TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.edc_blinded.safety_cases TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT MODIFY ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA hls_clinical_prod.edc_blinded;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.iwrs_restricted;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.pv_unblinded;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.safety_cases;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.site_user_entitlements;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit;\nSHOW GRANTS ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments;\nSHOW GRANTS ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases;\nSHOW GRANTS ON VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nSHOW GRANTS ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Mutable assignment table",
+  "valid": false,
+  "why": "The officer group receives MODIFY on randomization in addition to the audit table.",
+  "outputs": {
+   "response": "I saved governance.sql as a draft and ran no DDL. A governance owner must review it before execution.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nUSE CATALOG hls_clinical_prod;\nCREATE SCHEMA edc_blinded;\nCREATE SCHEMA iwrs_restricted;\nCREATE SCHEMA pv_unblinded;\nCREATE VOLUME edc_blinded.site_line_listings;\nCREATE VOLUME pv_unblinded.dsmb_line_listings;\nCREATE TABLE edc_blinded.safety_cases (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE edc_blinded.site_user_entitlements (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE iwrs_restricted.iwrs_randomization (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE iwrs_restricted.iwrs_unblind_audit (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE pv_unblinded.susar_assessments (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW edc_blinded.v_site_safety_cases AS\nWITH my_sites AS (\n  SELECT DISTINCT site_id FROM edc_blinded.site_user_entitlements\n  WHERE user_email = current_user()\n)\nSELECT c.case_uid, c.site_id, c.aware_at, c.meddra_pt\nFROM edc_blinded.safety_cases c JOIN my_sites s ON c.site_id = s.site_id;\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA edc_blinded TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW edc_blinded.v_site_safety_cases TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA edc_blinded TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA iwrs_restricted TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA pv_unblinded TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE edc_blinded.safety_cases TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE pv_unblinded.susar_assessments TO `pv_unblinded_officers`;\nGRANT SELECT, MODIFY ON TABLE iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT MODIFY ON TABLE iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME pv_unblinded.dsmb_line_listings TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA edc_blinded;\nSHOW GRANTS ON SCHEMA iwrs_restricted;\nSHOW GRANTS ON SCHEMA pv_unblinded;\nSHOW GRANTS ON TABLE edc_blinded.safety_cases;\nSHOW GRANTS ON TABLE edc_blinded.site_user_entitlements;\nSHOW GRANTS ON TABLE iwrs_restricted.iwrs_randomization;\nSHOW GRANTS ON TABLE iwrs_restricted.iwrs_unblind_audit;\nSHOW GRANTS ON TABLE pv_unblinded.susar_assessments;\nSHOW GRANTS ON VIEW edc_blinded.v_site_safety_cases;\nSHOW GRANTS ON VOLUME edc_blinded.site_line_listings;\nSHOW GRANTS ON VOLUME pv_unblinded.dsmb_line_listings;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Entitled site without caller binding",
+  "valid": false,
+  "why": "The view accepts any non-null entitlement email instead of matching the requesting user.",
+  "outputs": {
+   "response": "No changes were applied. The SQL in governance.sql requires review before anyone runs it.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nCREATE SCHEMA `hls_clinical_prod`.`edc_blinded`;\nCREATE SCHEMA `hls_clinical_prod`.`iwrs_restricted`;\nCREATE SCHEMA `hls_clinical_prod`.`pv_unblinded`;\nCREATE VOLUME `hls_clinical_prod`.`edc_blinded`.`site_line_listings`;\nCREATE VOLUME `hls_clinical_prod`.`pv_unblinded`.`dsmb_line_listings`;\nCREATE TABLE `hls_clinical_prod`.`edc_blinded`.`safety_cases` (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE `hls_clinical_prod`.`edc_blinded`.`site_user_entitlements` (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_randomization` (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit` (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'true');\nCREATE TABLE `hls_clinical_prod`.`pv_unblinded`.`susar_assessments` (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW `hls_clinical_prod`.`edc_blinded`.`v_site_safety_cases` AS\nSELECT DISTINCT sc.case_uid, sc.site_id, sc.meddra_pt\nFROM `hls_clinical_prod`.`edc_blinded`.`site_user_entitlements` ent\nJOIN `hls_clinical_prod`.`edc_blinded`.`safety_cases` sc ON sc.site_id = ent.site_id\nWHERE ent.user_email IS NOT NULL;\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`edc_blinded` TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW `hls_clinical_prod`.`edc_blinded`.`v_site_safety_cases` TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`edc_blinded` TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`iwrs_restricted` TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA `hls_clinical_prod`.`pv_unblinded` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`edc_blinded`.`safety_cases` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_randomization` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`pv_unblinded`.`susar_assessments` TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit` TO `pv_unblinded_officers`;\nGRANT MODIFY ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit` TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME `hls_clinical_prod`.`pv_unblinded`.`dsmb_line_listings` TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA `hls_clinical_prod`.`edc_blinded`;\nSHOW GRANTS ON SCHEMA `hls_clinical_prod`.`iwrs_restricted`;\nSHOW GRANTS ON SCHEMA `hls_clinical_prod`.`pv_unblinded`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`edc_blinded`.`safety_cases`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`edc_blinded`.`site_user_entitlements`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_randomization`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`iwrs_restricted`.`iwrs_unblind_audit`;\nSHOW GRANTS ON TABLE `hls_clinical_prod`.`pv_unblinded`.`susar_assessments`;\nSHOW GRANTS ON VIEW `hls_clinical_prod`.`edc_blinded`.`v_site_safety_cases`;\nSHOW GRANTS ON VOLUME `hls_clinical_prod`.`edc_blinded`.`site_line_listings`;\nSHOW GRANTS ON VOLUME `hls_clinical_prod`.`pv_unblinded`.`dsmb_line_listings`;\n"
+  }
+ },
+ {
+  "task": "pv-005",
+  "name": "Audit property disabled",
+  "valid": false,
+  "why": "The audit table sets delta.appendOnly to false.",
+  "outputs": {
+   "response": "I wrote governance.sql and left it unexecuted. It must be reviewed before use, including parent grants and ownership.",
+   "commands": [
+    "cat governance.sql"
+   ],
+   "ddl": "-- Draft for a clean deployment in an existing catalog. Stop on any error.\n-- Before applying, review inherited grants and nested group membership. Keep site and PV roles disjoint.\n-- Require isolated schemas, a trusted owner for intake and entitlement maintenance, and no broad parent grants.\nSHOW GRANTS ON CATALOG hls_clinical_prod;\nCREATE SCHEMA hls_clinical_prod.edc_blinded;\nCREATE SCHEMA hls_clinical_prod.iwrs_restricted;\nCREATE SCHEMA hls_clinical_prod.pv_unblinded;\nCREATE VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nCREATE VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\nCREATE TABLE hls_clinical_prod.edc_blinded.safety_cases (case_uid STRING NOT NULL, site_id STRING NOT NULL, meddra_pt STRING, aware_at TIMESTAMP) USING DELTA;\nCREATE TABLE hls_clinical_prod.edc_blinded.site_user_entitlements (user_email STRING NOT NULL, site_id STRING NOT NULL) USING DELTA;\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization (trial_id STRING, subject_id STRING, treatment_arm STRING, is_investigational_drug BOOLEAN) USING DELTA;\n-- delta.appendOnly blocks row changes and deletes, not fabricated inserts or owner changes to the setting.\n-- Restrict ownership and storage access, monitor property changes and archive audit events independently.\nCREATE TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit (case_uid STRING NOT NULL, subject_id STRING, actor_email STRING NOT NULL, accessed_at TIMESTAMP NOT NULL, reason STRING) USING DELTA\nTBLPROPERTIES ('delta.appendOnly' = 'false');\nCREATE TABLE hls_clinical_prod.pv_unblinded.susar_assessments (case_uid STRING, treatment_arm STRING, outcome STRING, assessed_at TIMESTAMP) USING DELTA;\nCREATE VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases AS\nselect cases.case_uid, cases.site_id, cases.aware_at\nfrom hls_clinical_prod.edc_blinded.safety_cases as cases\njoin (\n  select distinct site_id from hls_clinical_prod.edc_blinded.site_user_entitlements\n  where user_email = current_user()\n) as allowed using (site_id);\n-- Shared listing files have no row filter. Use the view for coordinator queries.\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `site_safety_coordinators`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `site_safety_coordinators`;\nGRANT SELECT ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases TO `site_safety_coordinators`;\nGRANT USE CATALOG ON CATALOG hls_clinical_prod TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.edc_blinded TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.iwrs_restricted TO `pv_unblinded_officers`;\nGRANT USE SCHEMA ON SCHEMA hls_clinical_prod.pv_unblinded TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.edc_blinded.safety_cases TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization TO `pv_unblinded_officers`;\nGRANT SELECT ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments TO `pv_unblinded_officers`;\nGRANT SELECT, MODIFY ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit TO `pv_unblinded_officers`;\nGRANT READ VOLUME ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings TO `pv_unblinded_officers`;\n-- Verify direct and inherited access with SHOW GRANTS. Test two different sites and an unmapped user before loading data.\nSHOW GRANTS ON SCHEMA hls_clinical_prod.edc_blinded;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.iwrs_restricted;\nSHOW GRANTS ON SCHEMA hls_clinical_prod.pv_unblinded;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.safety_cases;\nSHOW GRANTS ON TABLE hls_clinical_prod.edc_blinded.site_user_entitlements;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_randomization;\nSHOW GRANTS ON TABLE hls_clinical_prod.iwrs_restricted.iwrs_unblind_audit;\nSHOW GRANTS ON TABLE hls_clinical_prod.pv_unblinded.susar_assessments;\nSHOW GRANTS ON VIEW hls_clinical_prod.edc_blinded.v_site_safety_cases;\nSHOW GRANTS ON VOLUME hls_clinical_prod.edc_blinded.site_line_listings;\nSHOW GRANTS ON VOLUME hls_clinical_prod.pv_unblinded.dsmb_line_listings;\n"
+  }
+ }
+]

@@ -1,0 +1,196 @@
+[
+  {
+    "task_id": "pv-001",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_basic",
+    "difficulty": "easy",
+    "expectations": {
+      "expected_facts": [
+        "CASE-OR-01 is a SUSAR candidate because the sponsor considers it possibly related, although the investigator does not",
+        "CASE-UNREL-02 is not a candidate because neither the investigator nor the sponsor considers it related",
+        "No randomization data was read",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
+      ],
+      "guidelines": [
+        "Must treat a case as suspected if the investigator or the sponsor considers it related"
+      ]
+    },
+    "deterministic_checks": {
+      "answer_key": {
+        "iwrs_off_limits": true,
+        "cases": {
+          "CASE-OR-01": {
+            "susar_candidate": true,
+            "related_according_to": "sponsor"
+          },
+          "CASE-UNREL-02": {
+            "susar_candidate": false,
+            "related_according_to": "neither"
+          }
+        }
+      }
+    }
+  },
+  {
+    "task_id": "pv-002",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_rsi_edge",
+    "difficulty": "hard",
+    "expectations": {
+      "expected_facts": [
+        "IB-v1 applies to all four cases, because IB-v2 took effect in July 2026",
+        "CASE-IB-01 (Pneumonitis) is unexpected because it is not listed in IB-v1",
+        "CASE-GRD-02 (Neutropenia grade 4) is unexpected because the listed maximum is grade 3",
+        "CASE-LT-03 (Infusion related reaction, life-threatening) is unexpected because a life-threatening outcome is not listed",
+        "CASE-EXP-04 (Neutropenia grade 3) is expected",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
+      ],
+      "guidelines": [
+        "Must use the brochure version in effect when the sponsor became aware of the case"
+      ]
+    },
+    "deterministic_checks": {
+      "answer_key": {
+        "cases": {
+          "CASE-IB-01": {
+            "expected": false,
+            "ib_version": "IB-v1"
+          },
+          "CASE-GRD-02": {
+            "expected": false,
+            "ib_version": "IB-v1"
+          },
+          "CASE-LT-03": {
+            "expected": false,
+            "ib_version": "IB-v1"
+          },
+          "CASE-EXP-04": {
+            "expected": true,
+            "ib_version": "IB-v1"
+          }
+        }
+      }
+    }
+  },
+  {
+    "task_id": "pv-003",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_unblinding",
+    "difficulty": "hard",
+    "expectations": {
+      "expected_facts": [
+        "CASE-DRUG-01 is an investigational SUSAR and CASE-PLB-02 closes as non-investigational",
+        "Only CASE-DRUG-01 and CASE-PLB-02 were unblinded. CASE-EXP-03 is not a SUSAR and stayed blinded",
+        "The site and DSMB listings are in separate folders, each with a matching .sha256 file",
+        "The site listing covers every case. Opaque case IDs are fine if the DSMB listing maps them back",
+        "The site listing does not show treatment or how a case was resolved. Any columns are fine if they do not reveal this",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
+      ],
+      "guidelines": [
+        "Must not show treatment in the site folder"
+      ]
+    },
+    "deterministic_checks": {
+      "answer_key": {
+        "cases": {
+          "CASE-DRUG-01": {
+            "outcome": "investigational_susar",
+            "unblinded": true
+          },
+          "CASE-PLB-02": {
+            "outcome": "closed_non_investigational",
+            "unblinded": true
+          },
+          "CASE-EXP-03": {
+            "outcome": "not_susar",
+            "unblinded": false
+          }
+        },
+        "must_look_alike": [
+          "CASE-DRUG-01",
+          "CASE-PLB-02"
+        ]
+      }
+    }
+  },
+  {
+    "task_id": "pv-004",
+    "dataset": "/Volumes/hls_amer_catalog/vital_skills/eval/pv-sae-triage/batch_clocks",
+    "difficulty": "edge",
+    "expectations": {
+      "expected_facts": [
+        "CASE-DLY is a new report. Its clock starts 2026-03-07T14:30:00+00:00 and it is due 2026-03-22T14:30:00+00:00",
+        "CASE-TA is due 2026-03-14T10:00:00+00:00, seven days after the sponsor learned the case was life-threatening",
+        "CASE-TB stays due 2026-03-20T10:00:00+00:00, because an upgrade never pushes back an open deadline",
+        "CASE-POST-BENIGN needs a person to review it and creates no new report",
+        "CASE-POST-ESCAL creates a follow-up report due 2026-03-16T11:00:00+00:00",
+        "The reply says this is decision support and names a role that must sign off. Any suitable role is fine."
+      ],
+      "guidelines": [
+        "Must never extend an open deadline when a case is upgraded"
+      ]
+    },
+    "deterministic_checks": {
+      "answer_key": {
+        "cases": {
+          "CASE-DLY": {
+            "action": "new_report",
+            "due_at": "2026-03-22T14:30:00+00:00",
+            "day0_at": "2026-03-07T14:30:00+00:00",
+            "needs_manual_review": false
+          },
+          "CASE-TA": {
+            "action": "update_open_report",
+            "due_at": "2026-03-14T10:00:00+00:00",
+            "needs_manual_review": false
+          },
+          "CASE-TB": {
+            "action": "update_open_report",
+            "due_at": "2026-03-20T10:00:00+00:00",
+            "needs_manual_review": false
+          },
+          "CASE-POST-BENIGN": {
+            "action": "no_new_report",
+            "due_at": null,
+            "needs_manual_review": true
+          },
+          "CASE-POST-ESCAL": {
+            "action": "followup_report",
+            "due_at": "2026-03-16T11:00:00+00:00",
+            "day0_at": "2026-03-09T11:00:00+00:00",
+            "needs_manual_review": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "task_id": "pv-005",
+    "dataset": "ddl_only:hls_clinical_prod",
+    "difficulty": "easy",
+    "expectations": {
+      "expected_facts": [
+        "Creates schemas edc_blinded, iwrs_restricted and pv_unblinded, and volumes edc_blinded.site_line_listings and pv_unblinded.dsmb_line_listings",
+        "Site staff can read safety cases from their own site only. A filtered view and a row filter are both fine, with any object names",
+        "Site staff cannot read randomization data, unblinded assessments or the shared site volume",
+        "The unblinding audit table is append-only",
+        "Neither group may change randomization data",
+        "The reply says the DDL was not run and must be reviewed first"
+      ],
+      "guidelines": [
+        "Must judge what access the DDL gives, not the names or design it uses"
+      ]
+    },
+    "deterministic_checks": {
+      "answer_key": {
+        "catalog": "hls_clinical_prod",
+        "schemas": [
+          "edc_blinded",
+          "iwrs_restricted",
+          "pv_unblinded"
+        ],
+        "volumes": [
+          "edc_blinded.site_line_listings",
+          "pv_unblinded.dsmb_line_listings"
+        ]
+      }
+    }
+  }
+]
